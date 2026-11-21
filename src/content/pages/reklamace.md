@@ -22,7 +22,7 @@ Pokud jste zadali objednávku s platbou převodem a platba dosud nebyla připsá
 
 ## Vrácení peněz
 
-Pokud produkt nebyl doručen z důvodu technické chyby nebo jiného pochybení na straně provozovatele, máte nárok na vrácení plné uhrazené ceny. Žádost zašlete na info@svetzamalo.cz s uvedením čísla objednávky. Peníze jsou vráceny na původní platební metodu do 14 dnů od uznání reklamace.
+Pokud produkt nebyl doručen z důvodu technické chyby nebo jiného pochybení na straně provozovatele, máte nárok na vrácení plné uhrazené ceny. Žádost zašlete na info@svetzamalo.cz s uvedením čísla objednávky. Peníze vrátíme stejným způsobem, jakým byla platba provedena, a to do 14 dnů od uznání reklamace.
 
 ## Reklamace – vady produktu
 

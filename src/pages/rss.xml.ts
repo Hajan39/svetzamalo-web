@@ -34,7 +34,7 @@ export const GET: APIRoute = async () => {
   <channel>
     <title>Svět za málo</title>
     <link>${SHOP.siteUrl}</link>
-    <description>Praktické průvodce, rozpočty a tipy pro cestování, které dává smysl i bez velkého rozpočtu.</description>
+    <description>Průvodce, rozpočty a tipy z našich cest. Pro všechny, kdo chtějí cestovat a nemají na rozhazování.</description>
     <language>cs</language>
     <atom:link href="${SHOP.siteUrl}/rss.xml" rel="self" type="application/rss+xml" />
 ${items}

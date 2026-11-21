@@ -1,4 +1,5 @@
 ---
+import BookMockup from "@/components/marketing/BookMockup.astro";
 import BookOrderForm from "@/components/marketing/BookOrderForm.astro";
 import LeadCapture from "@/components/marketing/LeadCapture.astro";
 import Layout from "@/layouts/Layout.astro";
@@ -50,6 +51,11 @@ const chapters: { title: string; page: number; topics?: string[] }[] = [
 	{ title: "Šetřete i utrácejte moudře", page: 227, topics: ["Kdy má smysl šetřit", "Kdy naopak pustit korunu"] },
 	{ title: "Závěrem a epilog", page: 231 },
 ];
+const displayPrice = price || `${SHOP.priceCzk} Kč`;
+const coverSrc = siteConfig?.bookCover?.src || "/images/book/obalka-pruvodce.webp";
+const coverAlt = siteConfig?.bookCover?.alt || paidBookTitle;
+// Hero photo behind the book. Temporary until the owners pick their own nature shot.
+const SALES_HERO_PHOTO = "/images/hero/kniha-priroda-hero.webp";
 // The sample chapter is sent by e-mail (lead magnet); every button points at the form.
 const sampleUrl = "#ukazka";
 
@@ -60,7 +66,7 @@ const topics = [
 	},
 	{
 		heading: "Dokumenty a vstup do země",
-		body: "Pas, víza, povolená délka pobytu a co se stane, pokud v zemi zůstanete déle.",
+		body: "Pas, víza, povolená délka pobytu a co se stane, když v zemi zůstaneš déle.",
 	},
 	{
 		heading: "Zdraví, bezpečnost a pojištění",
@@ -80,11 +86,11 @@ const topics = [
 	},
 	{
 		heading: "Balení, jazyk a mobilní tarif",
-		body: "Co balit a co ne, překonání jazykové bariéry, mobilní tarify, eSIM a top offline aplikace.",
+		body: "Co balit a co ne, překonání jazykové bariéry, mobilní tarify, eSIM a nejlepší offline aplikace.",
 	},
 	{
 		heading: "Pokročilé cestování",
-		body: "Luxusní destinace bez luxusního rozpočtu, práce na cestách a parťák versus sólo cestování.",
+		body: "Luxusní destinace bez luxusního rozpočtu, práce na cestách a taky otázka, jestli vyrazit s parťákem, nebo sólo.",
 	},
 ];
 
@@ -92,33 +98,37 @@ const topics = [
 // buys, and someone who does not is spared a refund request. Both lists are
 // drawn from what the book actually covers above, not invented.
 const forWho = [
-	"Chystáš první cestu mimo Evropu a nechceš platit cestovce za to, co zvládneš sám.",
+	"Chystáš první cestu mimo Evropu a nechceš platit cestovce za něco, co zvládneš i bez ní.",
 	"Cestuješ pravidelně, ale máš pocit, že za letenky a ubytování dáváš víc, než je nutné.",
-	"Chceš mít před odletem jistotu v dokumentech, pojištění a penězích, ne dohledávat to na fórech.",
-	"Plánuješ delší cestu nebo práci na cestách a potřebuješ postup, ne jednotlivé tipy.",
+	"Chceš mít před odletem jasno v dokladech, pojištění a penězích a nehledat to po fórech.",
+	"Plánuješ delší cestu nebo práci na cestách a potřebuješ ucelený návod, ne pár tipů.",
 ];
 
 const notForWho = [
-	"Hledáš konkrétní itinerář na jednu destinaci — na to jsou články a průvodci na tomhle webu, zdarma.",
-	"Chceš all-inclusive dovolenou bez plánování. Průvodce je o tom, jak si cestu postavit sám.",
+	"Hledáš itinerář na jednu konkrétní zemi. Ten najdeš zdarma v článcích tady na webu.",
+	"Chceš all-inclusive dovolenou bez plánování. Průvodce tě naopak naučí naplánovat si cestu po svém.",
 ];
 
 const outcomes = [
 	{
+		icon: "✈",
 		heading: "Najdeš letenku za rozumnou cenu",
-		body: "Víš, kdy hledat, kde hledat a proč je stejný let jednou za třetinu ceny. Včetně chybných tarifů a nízkonákladovek.",
+		body: "Ukážeme ti, kdy a kde hledat a proč stejný let jednou stojí málo a jindy majlant. Projdeme vyhledávače, nízkonákladovky, chybné tarify i to, jak zvládnout přestup a nezaplatit za zavazadlo víc než za letenku. Jen doprava má v knize 55 stran.",
 	},
 	{
-		heading: "Vyřešíš dokumenty bez nervů",
-		body: "Pas, víza, délka pobytu, co dělat při problému na hranici. Bez dohadování na fórech den před odletem.",
+		icon: "🛂",
+		heading: "Vyřešíš doklady a pojištění bez nervů",
+		body: "Pas, víza, povolená délka pobytu a co se stane, když v zemi zůstaneš déle. A pojištění, které vybíráš podle toho, co kryje, ne podle ceny. Napíšeme ti i to, jak mluvit s asistenční službou, když se něco stane.",
 	},
 	{
-		heading: "Nepřeplatíš za peníze samotné",
-		body: "Karty bez poplatků, výběry v zahraničí, správná měna. Nejtišší způsob, jak na cestě utratit navíc.",
+		icon: "💳",
+		heading: "Neztratíš peníze na poplatcích",
+		body: "Směnárna na letišti, přepočet měny na terminálu, poplatek za výběr. Každá položka je malá, dohromady klidně tisícovka za týden. V knize je, jak se tomu vyhnout: jaká karta, jaká měna a kolik hotovosti brát s sebou.",
 	},
 	{
-		heading: "Sbalíš se a zůstaneš online",
-		body: "Co s sebou a co ne, eSIM a mobilní tarify, offline aplikace, které opravdu použiješ.",
+		icon: "🎒",
+		heading: "Sbalíš se a nezůstaneš bez internetu",
+		body: "Co balit a co nechat doma, krosna nebo kufr, roaming, lokální SIM nebo eSIM. A deset offline aplikací, které na cestách opravdu používáme, a taky rada, jak se nestát otrokem telefonu.",
 	},
 ];
 
@@ -127,23 +137,23 @@ const outcomes = [
 const faq = [
 	{
 		q: "Jak a kdy knihu dostanu?",
-		a: "Při platbě kartou přijde odkaz ke stažení e-mailem hned po zaplacení. Při platbě převodem ti pošleme e-mailem částku a variabilní symbol, a odkaz odejde, jakmile platba dorazí — obvykle do jednoho pracovního dne.",
+		a: "Při platbě kartou ti odkaz ke stažení přijde e-mailem hned po zaplacení. Při platbě převodem ti pošleme částku a variabilní symbol a odkaz odejde, jakmile platba dorazí, obvykle do jednoho pracovního dne.",
 	},
 	{
 		q: "V jakém formátu kniha je?",
-		a: "PDF. Otevřeš ji v mobilu, na tabletu i v počítači, a po stažení ji máš k dispozici i offline na cestě.",
+		a: "PDF. Otevřeš ji v mobilu, na tabletu i v počítači a po stažení ji máš po ruce i bez internetu, třeba v letadle.",
 	},
 	{
 		q: "Je to pro začátečníky, nebo i pro zkušené cestovatele?",
-		a: "Pro obojí. Průvodce začíná plánováním a dokumenty, ale má i kapitoly o pokročilém cestování — luxusních destinacích za rozumné peníze a práci na cestách.",
+		a: "Pro obojí. Kniha začíná plánováním a doklady, ale má i kapitoly pro ty, kdo už cestují: luxusní destinace za rozumné peníze, práce na cestách nebo jestli vyrazit sám, nebo s parťákem.",
 	},
 	{
 		q: "Čím se to liší od článků na webu, které jsou zdarma?",
-		a: "Články řeší jednotlivé destinace a dílčí témata. Průvodce je celý postup pohromadě a v pořadí, v jakém cestu opravdu plánuješ — od rozhodnutí kam až po návrat.",
+		a: "Články řeší vždycky jednu zemi nebo jedno téma. V knize jdeme krok po kroku, tak jak cestu plánuješ, od „kam vlastně?“ až po návrat domů. A jsou v ní věci, které na web nedáváme: celý postup u dokladů, pojištění a peněz.",
 	},
 	{
 		q: "Jak zjistím, jestli mi průvodce sedne?",
-		a: "Nech si poslat ukázkovou kapitolu „Peníze a platební karty“ zdarma (formulář výše) — je to sedm stran přesně v tom stylu a hloubce, jakou má celá kniha. Obsah všech 22 kapitol je rozepsaný výše.",
+		a: "Nech si poslat kapitolu „Peníze a platební karty“ zdarma. Má sedm stran a celá kniha je psaná stejně. Obsah všech 22 kapitol najdeš výš na stránce.",
 	},
 	{
 		q: "Co když mi kniha nepřijde?",
@@ -191,7 +201,7 @@ const jsonLd = {
 			"@type": "BreadcrumbList",
 			itemListElement: [
 				{ "@type": "ListItem", position: 1, name: "Svět za málo", item: SHOP.siteUrl },
-				{ "@type": "ListItem", position: 2, name: "Ebook", item: `${SHOP.siteUrl}${withLocalePath("/book", locale)}` },
+				{ "@type": "ListItem", position: 2, name: "Knihy", item: `${SHOP.siteUrl}${withLocalePath("/book", locale)}` },
 				{ "@type": "ListItem", position: 3, name: paidBookTitle, item: pageUrl },
 			],
 		},
@@ -209,60 +219,85 @@ const jsonLd = {
 	<Fragment slot="head">
 		<script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)}></script>
 	</Fragment>
-	<section class="book-guide-hero">
-		<div class="container-wide book-guide-hero-inner">
-			<div class="book-guide-hero-copy">
-				<p class="section-kicker">Průvodce</p>
-				<h1>Kompletní cestovatelský průvodce</h1>
-				<p class="book-guide-subtitle">Levně a chytře do celého světa</p>
-				{paidBookDescription && <p>{paidBookDescription}</p>}
-				<ul class="book-guide-stats">
-					<li>235 stran</li>
-					<li>22 kapitol, 70+ témat</li>
-					{price && <li>{price}</li>}
-				</ul>
-				<div class="hero-actions">
-					<a class="btn-primary" href="#objednat">{text.buyGuide}</a>
-					<a class="btn-secondary" href={sampleUrl}>Chci ukázku zdarma</a>
-				</div>
+	<section class="sales-hero">
+		<div class="sales-hero-photo" style={`background-image: url('${SALES_HERO_PHOTO}')`} aria-hidden="true"></div>
+		<div class="container-wide sales-hero-inner">
+			<BookMockup src={coverSrc} alt={coverAlt} width="11rem" loading="eager" class="sales-hero-book" />
+			<h1>Kompletní cestovatelský průvodce</h1>
+			<p class="book-guide-subtitle">Levně a chytře do celého světa</p>
+			<div class="sales-hero-text">
+				<p>Deset let cestujeme po světě a skoro každou chybu jsme si nejdřív zkusili sami. Přepláceli jsme letenky, platili poplatky, o kterých jsme nevěděli, a jednou jsme skončili i v nemocnici.</p>
+				<p>Všechno, co jsme se při tom naučili, jsme sepsali do jedné knihy. Ať to máš jednodušší a levnější než my.</p>
 			</div>
-			{siteConfig?.bookCover && (
-				<div class="book-guide-cover">
-					<img
-						src={siteConfig.bookCover.src}
-						alt={siteConfig.bookCover.alt || paidBookTitle}
-						width={siteConfig.bookCover.width ?? 300}
-						height={siteConfig.bookCover.height ?? 424}
-						loading="eager"
-						decoding="async"
-					/>
-				</div>
-			)}
+			<ul class="book-guide-stats">
+				<li>235 stran</li>
+				<li>22 kapitol</li>
+				<li>PDF ke stažení</li>
+			</ul>
+			<div class="sales-hero-actions">
+				<a class="btn-accent" href="#objednat">{text.buyGuide}</a>
+				<a class="text-link" href={sampleUrl}>Ukaž mi kapitolu zdarma</a>
+			</div>
+		</div>
+	</section>
+
+	<section class="sales-band">
+		<div class="container-narrow sales-story">
+			<h2>Na první velké cestě jsme přepláceli skoro všude</h2>
+			<p>Cestovat jsme začali jako studenti s prázdnou kapsou. Letenky jsme kupovali, když jsme si vzpomněli, ne když byly levné. Peníze jsme měnili na letišti, protože to bylo po ruce. Pojištění jsme vybírali podle ceny, a ne podle toho, co kryje. Na účtence nic z toho nevidíš, ale dohromady to klidně dělá tisícovku za týden.</p>
+			<p>Po každé cestě nám zůstal seznam věcí, které bychom příště udělali levněji a chytřeji. A ten seznam se pořád opakoval: doklady na poslední chvíli, letenka koupená ve špatný týden, karta s poplatkem za každý výběr. Okradli nás, podvedli nás a jednou jsme skončili v nemocnici. Každá taková chyba nás něco naučila.</p>
+			<p>Z toho seznamu je tahle kniha. Všechno v pořadí, v jakém cestu opravdu plánuješ: kam, kdy, za kolik, s jakými doklady, pojištěním a kartou. A co dělat, když se něco pokazí.</p>
 		</div>
 	</section>
 
 	<section class="container-wide sales-block">
-		<div class="section-heading-row">
+		<div class="sales-author">
+			<img class="sales-author-photo" src="/images/book/autori.jpg" alt="Jan a Kateřina Hančovi před Uluru v Austrálii" width="1473" height="1106" loading="lazy" decoding="async" />
 			<div>
-				<p class="section-kicker">Po přečtení</p>
-				<h2>Co budeš umět</h2>
+				<h2>Ahoj, jsme Jan a Kateřina</h2>
+				<p>Za deset let jsme projeli 46 zemí v Evropě, Asii, Africe, Americe i v Pacifiku a skoro dva roky jsme žili v Austrálii a na Novém Zélandu. Nikdy jsme neměli velký rozpočet, takže jsme se museli naučit cestovat chytře.</p>
+				<p>Od roku 2020 píšeme Svět za málo a o cestování povídáme na školách, v knihovnách a v cestovatelských klubech. Zatím to bylo {about.pastEvents.length} besed.</p>
+				<a href={withLocalePath('/about', locale)} class="text-link">Víc o nás a o přednáškách</a>
 			</div>
 		</div>
-		<div class="sales-outcomes">
-			{outcomes.map((item) => (
-				<div class="sales-outcome">
-					<strong>{item.heading}</strong>
-					<p>{item.body}</p>
+	</section>
+
+	<section class="sales-band">
+		<div class="container-wide sales-block">
+			<div class="section-heading-row">
+				<div>
+					<h2>S knihou v ruce…</h2>
+					<p>Tohle jsou věci, které nás na cestách stály nejvíc peněz a nervů. V knize je u každé přesný postup.</p>
 				</div>
-			))}
+			</div>
+			<div class="sales-outcomes">
+				{outcomes.map((item) => (
+					<div class="sales-outcome">
+						<span class="sales-outcome-icon" aria-hidden="true">{item.icon}</span>
+						<strong>{item.heading}</strong>
+						<p>{item.body}</p>
+					</div>
+				))}
+			</div>
 		</div>
 	</section>
+
+	<div class="container-narrow sales-cta-wrap">
+		<div class="sales-cta-card">
+			<BookMockup src={coverSrc} alt={coverAlt} width="5rem" />
+			<div class="sales-cta-card-copy">
+				<strong>Celá kniha za {displayPrice}</strong>
+				<span>235 stran v PDF. Odkaz ke stažení ti pošleme e-mailem, při platbě kartou hned.</span>
+			</div>
+			<a class="btn-accent" href="#objednat">{text.buyGuide}</a>
+		</div>
+	</div>
 
 	<section class="container-wide book-guide-topics">
 		<div class="section-heading-row">
 			<div>
-				<p class="section-kicker">Co v průvodci najdeš</p>
-				<h2>22 kapitol, vše co potřebuješ vědět</h2>
+				<h2>Co všechno v knize je</h2>
+				<p>22 kapitol od plánování po návrat domů. Jen doprava má 55 stran, protože právě na ní se dá ušetřit nejvíc.</p>
 			</div>
 		</div>
 		<div class="book-guide-topics-grid">
@@ -290,10 +325,9 @@ const jsonLd = {
 	<section class="container-wide sales-block">
 		<div class="section-heading-row">
 			<div>
-				<p class="section-kicker">Jak to vypadá uvnitř</p>
-				<h2>Tři strany z knihy</h2>
+				<h2>Takhle to vypadá uvnitř</h2>
+				<p>Žádné obecné rady. Konkrétní postupy, seznamy a tipy, které jsme si vyzkoušeli.</p>
 			</div>
-			<a class="btn-secondary" href={sampleUrl}>Ukázková kapitola zdarma na e-mail</a>
 		</div>
 		<div class="sales-pages">
 			<figure><img src="/images/book/strana-obsah.jpg" alt="Strana s obsahem knihy" width="910" height="1287" loading="lazy" decoding="async" /><figcaption>Obsah</figcaption></figure>
@@ -302,65 +336,45 @@ const jsonLd = {
 		</div>
 	</section>
 
-	<section class="container-wide sales-block">
-		<div class="sales-audience">
-			<div class="sales-audience-col">
-				<h2>Průvodce je pro tebe, pokud</h2>
-				<ul class="sales-list sales-list-yes">
-					{forWho.map((item) => <li>{item}</li>)}
-				</ul>
-			</div>
-			<div class="sales-audience-col">
-				<h2>Nekupuj ho, pokud</h2>
-				<ul class="sales-list sales-list-no">
-					{notForWho.map((item) => <li>{item}</li>)}
-				</ul>
-			</div>
-		</div>
-	</section>
-
-	<section class="container-wide sales-block">
-		<div class="sales-author">
-			<div class="sales-author-copy">
-				<img class="sales-author-photo" src="/images/book/autori.jpg" alt="Jan a Kateřina Hančovi před Uluru v Austrálii" width="1473" height="1106" loading="lazy" decoding="async" />
-				<div>
-					<p class="section-kicker">Kdo to psal</p>
-					<h2>Jan a Kateřina Hančovi</h2>
-					<p>Český pár, který začal cestovat jako studenti s minimem peněz. Za deset let 46 zemí v Evropě, Asii, Africe, Americe i Pacifiku a skoro dva roky života v Austrálii a na Novém Zélandu. Cestou byli okradeni, podvedeni i v nemocnici — a z každé chyby zůstal zápis, který příště ušetřil peníze.</p>
-					<p>Tahle kniha je ten zápis pohromadě: to, co by si přáli mít na začátku. Od roku 2020 stojí za webem Svět za málo a o cestování přednáší pro školy, knihovny a cestovatelské kluby ({about.pastEvents.length} besed).</p>
-					<a href={withLocalePath('/about', locale)} class="text-link">Víc o projektu a přednáškách</a>
-				</div>
-			</div>
-			<div class="sales-guarantee">
-				<p class="section-kicker">Než koupíš</p>
-				<h3>Přečti si kapitolu zdarma</h3>
-				<p>Kapitolu „Peníze a platební karty“ ti pošleme celou, i s obsahem knihy. Ať víš, co kupuješ.</p>
-				<a class="btn-secondary" href={sampleUrl}>Chci ukázku zdarma</a>
-			</div>
-		</div>
-	</section>
-
-	<section class="container-wide sales-block" id="ukazka">
+	<section class="container-wide sales-block sales-sample" id="ukazka">
 		<LeadCapture
 			source="book_sample"
 			leadType="sample"
-			kicker={text.sampleKicker}
-			title={text.sampleTitle}
-			text={text.sampleText}
+			kicker=""
+			title="Nekupuj zajíce v pytli"
+			text="Pošleme ti celou kapitolu „Peníze a platební karty“ (7 stran) a obsah knihy. Uvidíš, jestli ti náš styl sedne, a teprve pak se rozhodneš."
 			buttonLabel={text.sampleButton}
 			note={text.sampleNote}
 			successText={text.sampleSuccess}
 		/>
 	</section>
 
+	<section class="sales-band">
+		<div class="container-wide sales-block">
+			<div class="sales-audience">
+				<div class="sales-audience-col">
+					<h2>Kniha je pro tebe, pokud</h2>
+					<ul class="sales-list sales-list-yes">
+						{forWho.map((item) => <li>{item}</li>)}
+					</ul>
+				</div>
+				<div class="sales-audience-col">
+					<h2>A není pro tebe, pokud</h2>
+					<ul class="sales-list sales-list-no">
+						{notForWho.map((item) => <li>{item}</li>)}
+					</ul>
+				</div>
+			</div>
+		</div>
+	</section>
+
 	<section class="container-wide book-guide-order" id="objednat">
 		<div class="book-guide-order-inner">
 			<div class="book-guide-order-copy">
-				{siteConfig?.bookCover && <img class="book-guide-order-cover" src={siteConfig.bookCover.src} alt={siteConfig.bookCover.alt || paidBookTitle} width={siteConfig.bookCover.width ?? 300} height={siteConfig.bookCover.height ?? 424} loading="lazy" decoding="async" />}
+				<BookMockup src={coverSrc} alt={coverAlt} width="7rem" class="book-guide-order-cover" />
 				<div class="book-guide-order-text">
-					<p class="section-kicker">{text.wantMore}</p>
-					<h2>{paidBookTitle}</h2>
-					{price && <p class="book-guide-price"><strong>{price}</strong></p>}
+					<h2>Chci vyrazit chytřeji</h2>
+					<p class="book-guide-price"><strong>{displayPrice}</strong></p>
 					<ul class="book-guide-includes">
 						<li>PDF, 235 stran, 22 kapitol</li>
 						<li>Odkaz ke stažení e-mailem hned po zaplacení</li>
@@ -374,25 +388,10 @@ const jsonLd = {
 		</div>
 	</section>
 
-	<div class="container-wide sales-trust">
-		<ul>
-			<li><strong>Doručení e-mailem</strong><span>Kartou hned po zaplacení, převodem po přijetí platby.</span></li>
-			<li><strong>Platba přes ComGate</strong><span>Kartou nebo bankovním převodem.</span></li>
-			<li><strong>Ukázka zdarma</strong><span>Celá kapitola na e-mail před nákupem.</span></li>
-			<li><strong>Prodejce</strong><span>{SHOP.sellerName}, IČO {SHOP.sellerIco}</span></li>
-		</ul>
-		<p>
-			<a href={withLocalePath('/dodaci-podminky', locale)}>Dodání a platba</a>
-			<a href={withLocalePath('/reklamace', locale)}>Reklamace</a>
-			<a href={withLocalePath('/terms', locale)}>Podmínky</a>
-		</p>
-	</div>
-
 	<section class="container-wide sales-block">
 		<div class="section-heading-row">
 			<div>
-				<p class="section-kicker">Než koupíš</p>
-				<h2>Časté otázky</h2>
+				<h2>Na co se nás lidi ptají</h2>
 			</div>
 		</div>
 		<div class="sales-faq">
@@ -405,21 +404,13 @@ const jsonLd = {
 		</div>
 	</section>
 
-	<section class="container-wide book-guide-order" id="objednat-2">
-		<div class="book-guide-order-inner">
-			<div class="book-guide-order-copy">
-				{siteConfig?.bookCover && <img class="book-guide-order-cover" src={siteConfig.bookCover.src} alt={siteConfig.bookCover.alt || paidBookTitle} width={siteConfig.bookCover.width ?? 300} height={siteConfig.bookCover.height ?? 424} loading="lazy" decoding="async" />}
-				<div class="book-guide-order-text">
-					<p class="section-kicker">Připraveno?</p>
-					<h2>{paidBookTitle}</h2>
-					{price && <p class="book-guide-price"><strong>{price}</strong></p>}
-					<ul class="book-guide-includes">
-						<li>PDF, 235 stran, 22 kapitol</li>
-						<li>Odkaz ke stažení e-mailem hned po zaplacení</li>
-						<li>Platba kartou nebo převodem</li>
-					</ul>
-					<p class="lead-note">Nejsi si jistý? <a href={sampleUrl}>Nech si poslat ukázkovou kapitolu zdarma</a>.</p>
-				</div>
+	<section class="sales-convince" id="objednat-2">
+		<div class="container-wide book-guide-order-inner">
+			<div class="sales-convince-copy">
+				<h2>Pokud jsme tě pořád nepřesvědčili…</h2>
+				<p>…zkus si nejdřív přečíst jednu kapitolu zdarma. Pošleme ti ji do mailu. A jestli ti sedne, víš, kde nás najdeš.</p>
+				<p>A jestli už víš, že cestu chceš naplánovat pořádně, objednávka zabere minutu. Při platbě kartou ti odkaz ke stažení přijde hned a kniha ti zůstane napořád, i bez internetu.</p>
+				<a class="sales-convince-sample" href={sampleUrl}>Pošlete mi kapitolu zdarma →</a>
 			</div>
 			<div class="book-guide-order-card">
 				<BookOrderForm siteConfig={siteConfig} id="guide-order-2" class="book-guide-order-form" />
@@ -427,36 +418,180 @@ const jsonLd = {
 		</div>
 	</section>
 
-	<div class="buy-bar">
-		<span><strong>{price}</strong> · PDF hned po zaplacení</span>
-		<a class="btn-primary" href="#objednat">Koupit</a>
+	<div class="container-wide sales-trust">
+		<ul>
+			<li><strong>Doručení e-mailem</strong><span>Kartou hned po zaplacení, převodem po přijetí platby.</span></li>
+			<li><strong>Platba přes ComGate</strong><span>Kartou nebo bankovním převodem.</span></li>
+			<li><strong>Kapitola zdarma</strong><span>Celá kapitola na e-mail před nákupem.</span></li>
+			<li><strong>Prodejce</strong><span>{SHOP.sellerName}, IČO {SHOP.sellerIco}</span></li>
+		</ul>
+		<p>
+			<a href={withLocalePath('/dodaci-podminky', locale)}>Dodání a platba</a>
+			<a href={withLocalePath('/reklamace', locale)}>Reklamace</a>
+			<a href={withLocalePath('/terms', locale)}>Podmínky</a>
+		</p>
 	</div>
 
 	{freeEbookAvailable && (
 		<div class="container-wide book-guide-free-note">
-			<p>{text.goodStart}: <a href={withLocalePath('/book', locale)} class="text-link">{freeEbookTitle} — {text.downloadFree}</a></p>
+			<p>A jestli ještě nemáš naši knížku „{freeEbookTitle}“, <a href={withLocalePath('/book', locale)} class="text-link">stáhni si ji</a>. Je skvělá a navíc zdarma.</p>
 		</div>
 	)}
+
+	<div class="buy-bar" data-buy-bar>
+		<span><strong>{displayPrice}</strong> · PDF ke stažení</span>
+		<a class="btn-accent" href="#objednat">{text.buyGuide}</a>
+	</div>
 </Layout>
 
+<script>
+	// The sticky buy bar only appears once the hero (with its own button) is out of view.
+	const bar = document.querySelector<HTMLElement>("[data-buy-bar]");
+	const hero = document.querySelector(".sales-hero");
+	if (bar && hero && "IntersectionObserver" in window) {
+		new IntersectionObserver(([entry]) => {
+			bar.classList.toggle("is-visible", !entry.isIntersecting);
+		}).observe(hero);
+	} else {
+		bar?.classList.add("is-visible");
+	}
+</script>
+
 <style>
-	.sales-block { padding-block: clamp(2.5rem, 6vw, 4rem); }
+	.sales-block { padding-block: clamp(2.25rem, 5vw, 3.5rem); }
+
+	.sales-block p,
+	.sales-story p,
+	.sales-convince p { font-size: 1.0625rem; line-height: 1.7; }
+
+	.sales-story p,
+	.sales-author p,
+	.sales-convince-copy p { margin: 0 0 1rem; }
+
+	.section-heading-row p { max-width: 44rem; margin: 0; }
+
+	/* Hero: travel photo fading into sand, the book overlapping its bottom edge. */
+	.sales-hero {
+		position: relative;
+		isolation: isolate;
+		text-align: center;
+	}
+
+	.sales-hero-photo {
+		position: absolute;
+		inset: 0 0 auto;
+		z-index: -1;
+		height: clamp(15rem, 38vw, 24rem);
+		background-position: center 45%;
+		background-size: cover;
+	}
+
+	.sales-hero-photo::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(0deg, var(--background) 0%, rgba(251, 246, 238, 0) 60%);
+	}
+
+	.sales-hero-inner {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		padding-top: clamp(7rem, 22vw, 14rem);
+		padding-bottom: clamp(2rem, 5vw, 3rem);
+	}
+
+	.sales-hero-inner h1 {
+		margin: 1.75rem 0 0.25rem;
+		font-size: clamp(2.1rem, 5vw, 3.5rem);
+	}
+
+	.sales-hero-text {
+		max-width: 40rem;
+		margin-top: 1rem;
+	}
+
+	.sales-hero-text p { margin: 0 0 0.75rem; font-size: 1.1rem; }
+
+	.sales-hero .book-guide-stats { justify-content: center; margin: 0.5rem 0 1.5rem; }
+
+	.sales-hero-actions {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.9rem;
+	}
+
+	.sales-hero-actions .btn-accent { min-width: 16rem; font-size: 1.05rem; }
+
+	.sales-band { background: var(--background-secondary); }
+
+	.sales-story { padding-block: clamp(2.5rem, 6vw, 4rem); }
+
+	.sales-story h2 { margin-bottom: 1rem; }
 
 	.sales-author {
 		display: grid;
-		grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-		gap: 2rem;
-		align-items: start;
+		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+		gap: clamp(1.5rem, 4vw, 3rem);
+		align-items: center;
 	}
+
+	.sales-author h2 { margin-bottom: 0.75rem; }
 
 	.sales-author p { color: var(--foreground-secondary); }
 
-	.sales-author-copy {
-		display: grid;
-		grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
-		gap: 1.5rem;
-		align-items: start;
+	.sales-outcome-icon {
+		display: inline-grid;
+		place-items: center;
+		width: 2.5rem;
+		height: 2.5rem;
+		margin-bottom: 0.75rem;
+		border-radius: 999px;
+		background: var(--accent-light);
+		font-size: 1.2rem;
 	}
+
+	.sales-cta-wrap { padding-block: clamp(2rem, 4vw, 3rem); }
+
+	.sales-cta-card {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		gap: 1.25rem;
+		align-items: center;
+		border-radius: calc(var(--radius) + 0.5rem);
+		background: var(--surface);
+		box-shadow: var(--shadow-card-hover);
+		padding: 1.25rem 1.5rem;
+	}
+
+	.sales-cta-card-copy strong {
+		display: block;
+		font-size: 1.3rem;
+		font-weight: 700;
+	}
+
+	.sales-cta-card-copy span { color: var(--foreground-muted); font-size: 0.95rem; }
+
+	.sales-convince {
+		margin-top: clamp(2rem, 5vw, 3rem);
+		background: var(--primary);
+	}
+
+	.sales-convince .book-guide-order-inner { padding-block: clamp(2.5rem, 6vw, 4rem); }
+
+	.sales-convince-copy h2 { color: #fff; margin-bottom: 1rem; }
+
+	.sales-convince-copy p { color: rgba(255, 255, 255, 0.88); }
+
+	.sales-convince-sample {
+		display: inline-block;
+		margin-top: 0.5rem;
+		color: #ffe4da;
+		font-weight: 700;
+	}
+
+	.sales-convince-sample:hover { color: #fff; }
 
 	.sales-author-photo {
 		width: 100%;
@@ -513,15 +648,6 @@ const jsonLd = {
 		text-align: center;
 	}
 
-	.sales-guarantee {
-		border: 1px solid var(--border);
-		border-top: 4px solid var(--primary);
-		border-radius: var(--radius);
-		background: var(--background-secondary);
-		padding: 1.5rem 1.6rem;
-	}
-
-	.sales-guarantee h3 { margin: 0.2rem 0 0.5rem; }
 
 	/* Mobile-only sticky buy bar, parked above the bottom navigation. */
 	.buy-bar {
@@ -533,6 +659,8 @@ const jsonLd = {
 		display: none;
 		align-items: center;
 		justify-content: space-between;
+		transform: translateY(150%);
+		transition: transform 250ms ease;
 		gap: 1rem;
 		padding: 0.6rem 1rem;
 		border-top: 1px solid var(--border);
@@ -543,11 +671,13 @@ const jsonLd = {
 
 	@media (max-width: 767px) {
 		.buy-bar { display: flex; }
+		.buy-bar.is-visible { transform: none; }
 		.book-guide-free-note { padding-bottom: 4rem; }
 		.sales-author { grid-template-columns: 1fr; }
-		.sales-author-copy { grid-template-columns: 1fr; }
-		.sales-author-photo { max-width: 260px; }
 		.sales-pages { grid-template-columns: 1fr; }
+		.sales-cta-card { grid-template-columns: auto minmax(0, 1fr); }
+		.sales-cta-card .btn-accent { grid-column: 1 / -1; width: 100%; }
+		.sales-hero-actions .btn-accent { width: 100%; }
 	}
 
 	.sales-outcomes {
@@ -557,14 +687,14 @@ const jsonLd = {
 	}
 
 	.sales-outcome {
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		background: var(--background-secondary);
-		padding: 1.15rem 1.25rem;
+		border-radius: calc(var(--radius) + 0.25rem);
+		background: var(--surface);
+		box-shadow: var(--shadow-card);
+		padding: 1.4rem 1.5rem;
 	}
 
-	.sales-outcome strong { display: block; margin-bottom: 0.3rem; }
-	.sales-outcome p { margin: 0; color: var(--foreground-secondary); font-size: 0.94rem; }
+	.sales-outcome strong { display: block; margin-bottom: 0.4rem; font-size: 1.1rem; font-weight: 600; }
+	.sales-outcome p { margin: 0; color: var(--foreground-secondary); font-size: 0.98rem; line-height: 1.65; }
 
 	.sales-audience {
 		display: grid;
@@ -646,7 +776,7 @@ const jsonLd = {
 	.sales-faq details {
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
-		background: var(--background-secondary);
+		background: var(--surface);
 		padding: 0.9rem 1.15rem;
 	}
 

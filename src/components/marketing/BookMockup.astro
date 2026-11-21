@@ -1,0 +1,65 @@
+---
+/**
+ * A flat cover rendered as a physical book seen from the front: sharp corners,
+ * binding shading along the left edge and a soft shadow. Pure CSS, so any cover
+ * image works without a separate mockup.
+ */
+interface Props {
+	src: string;
+	alt: string;
+	/** Rendered width; the height follows the cover's aspect ratio. */
+	width?: string;
+	class?: string;
+	loading?: "eager" | "lazy";
+}
+
+const {
+	src,
+	alt,
+	width = "10rem",
+	class: className,
+	loading = "lazy",
+} = Astro.props;
+---
+
+<div class:list={["book-mockup", className]} style={`--book-width: ${width}`}>
+	<img src={src} alt={alt} width="600" height="849" loading={loading} decoding="async" />
+</div>
+
+<style>
+	.book-mockup {
+		position: relative;
+		width: var(--book-width);
+		flex: none;
+	}
+
+	.book-mockup img {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 600 / 849;
+		object-fit: cover;
+		border-radius: 0;
+		box-shadow:
+			10px 12px 24px rgba(30, 42, 50, 0.28),
+			2px 3px 6px rgba(30, 42, 50, 0.2);
+	}
+
+	/* Binding: dark spine edge, then the hinge crease where the cover bends. */
+	.book-mockup::after {
+		content: "";
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: 8%;
+		border-radius: 0;
+		background: linear-gradient(
+			90deg,
+			rgba(0, 0, 0, 0.4),
+			rgba(0, 0, 0, 0.12) 30%,
+			rgba(255, 255, 255, 0.28) 48%,
+			rgba(0, 0, 0, 0.14) 62%,
+			transparent
+		);
+		pointer-events: none;
+	}
+</style>

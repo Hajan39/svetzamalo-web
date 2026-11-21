@@ -2,7 +2,7 @@
 /**
  * Live destination info strip — always rendered, client-side JS reads structured
  * destination quick facts from data attributes (currency, timezone, driving side, sockets).
- *  - Exchange rate to the user's preferred header currency (Frankfurter, no auth)
+ *  - Exchange rate to CZK/EUR/USD, picked in the strip itself (currency-api, no auth)
  *  - Current local time (Intl.DateTimeFormat, IANA or UTC±H)
  *  - Electric socket type badges with hover SVG tooltip
  */
@@ -58,6 +58,11 @@ const shared = translations[locale].shared;
     <svg id="live-currency-swap-icon" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none" class="shrink-0 text-foreground-muted" aria-hidden="true">
       <path d="M7 16V4m0 0L3 8m4-4 4 4M17 8v12m0 0 4-4m-4 4-4-4"/>
     </svg>
+    <select id="live-currency-target" aria-label={text.currencyLabel} class="rounded-full border border-border bg-surface px-2 py-0.5 text-xs font-semibold text-foreground-secondary">
+      <option>CZK</option>
+      <option>EUR</option>
+      <option>USD</option>
+    </select>
   </div>
 
   <span id="live-sep-tz" class="hidden text-border" aria-hidden="true">·</span>
@@ -171,9 +176,12 @@ const shared = translations[locale].shared;
     if (codeEl) codeEl.textContent = currencyCode;
 
     const preferredCurrencyKey = 'svet-za-malo:preferred-currency';
+    const targetSelect = document.getElementById('live-currency-target') as HTMLSelectElement | null;
     const getPreferredCurrency = () => {
-      try { return window.localStorage.getItem(preferredCurrencyKey) || 'CZK'; }
-      catch { return 'CZK'; }
+      try {
+        const saved = window.localStorage.getItem(preferredCurrencyKey);
+        return saved && ['CZK', 'EUR', 'USD'].includes(saved) ? saved : 'CZK';
+      } catch { return 'CZK'; }
     };
 
     type RateState = { amount: string; code: string; rate: string } | null;
@@ -189,8 +197,8 @@ const shared = translations[locale].shared;
     };
 
     if (wrap) {
-      wrap.addEventListener('click', () => {
-        if (!fwd || !rev) return;
+      wrap.addEventListener('click', (event) => {
+        if (event.target === targetSelect || !fwd || !rev) return;
         isReversed = !isReversed;
         applyState(isReversed ? rev : fwd);
         if (swapIcon) swapIcon.style.transform = isReversed ? 'rotate(180deg)' : '';
@@ -246,11 +254,15 @@ const shared = translations[locale].shared;
         .catch(() => { rateEl.textContent = rateUnavailable; });
     };
 
-    renderRate(getPreferredCurrency());
-    window.addEventListener('preferred-currency-change', (event) => {
-      const currency = (event as CustomEvent<{ currency?: string }>).detail?.currency || 'CZK';
-      renderRate(currency);
-    });
+    const initialCurrency = getPreferredCurrency();
+    if (targetSelect) {
+      targetSelect.value = initialCurrency;
+      targetSelect.addEventListener('change', () => {
+        try { window.localStorage.setItem(preferredCurrencyKey, targetSelect.value); } catch { /* private mode */ }
+        renderRate(targetSelect.value);
+      });
+    }
+    renderRate(initialCurrency);
   }
 
   /* ── 2. Live local time ────────────────────────────── */

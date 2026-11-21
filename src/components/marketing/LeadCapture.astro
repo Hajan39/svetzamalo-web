@@ -9,7 +9,13 @@ interface Props {
   note?: string;
   successText?: string;
   compact?: boolean;
+  /** Shows the book as a 3D mockup next to the copy. */
+  cover?: { src: string; alt: string };
+  /** `feature`: the prominent sand card used at the top of the homepage. */
+  variant?: 'default' | 'feature';
 }
+
+import BookMockup from '@/components/marketing/BookMockup.astro';
 
 import HoneypotField from '@/components/forms/HoneypotField.astro';
 import { translations } from '@/i18n/translations';
@@ -29,12 +35,15 @@ const {
   note = defaults.note,
   successText = t('leadCapture.success'),
   compact = false,
+  cover,
+  variant = 'default',
 } = Astro.props;
 ---
 
-<section class:list={['lead-capture', compact ? 'lead-capture-compact' : '']}>
+<section class:list={['lead-capture', compact ? 'lead-capture-compact' : '', variant === 'feature' ? 'lead-capture-feature' : '', cover ? 'lead-capture-with-cover' : '']}>
+  {cover && <BookMockup src={cover.src} alt={cover.alt} width={variant === 'feature' ? '7.5rem' : '6rem'} class="lead-capture-cover" loading={variant === 'feature' ? 'eager' : 'lazy'} />}
   <div>
-    <p class="lead-kicker">{kicker}</p>
+    {kicker && <p class="lead-kicker">{kicker}</p>}
     <h2>{title}</h2>
     <p>{text}</p>
   </div>
@@ -44,7 +53,7 @@ const {
     <HoneypotField id={`hp-lead-${source}`} />
     <label class="sr-only" for={`lead-email-${source}`}>{t('leadCapture.emailLabel')}</label>
     <input id={`lead-email-${source}`} class="form-field" type="email" name="email" placeholder={t('leadCapture.emailPlaceholder')} autocomplete="email" required />
-    <button class="btn-primary lead-submit-btn" type="submit">
+    <button class="btn-accent lead-submit-btn" type="submit">
       <span class="lead-btn-label">{buttonLabel}</span>
       <span class="lead-btn-spinner" aria-hidden="true"></span>
     </button>
@@ -105,6 +114,8 @@ const {
         form.hidden = true;
         const success = form.parentElement?.querySelector('.lead-success');
         if (success instanceof HTMLElement) success.hidden = false;
+        // Someone who just left an e-mail does not need the guide pop-up.
+        try { localStorage.setItem('svet-za-malo:guide-popup', String(Date.now())); } catch { /* no storage */ }
       } catch {
         form.submit();
       }

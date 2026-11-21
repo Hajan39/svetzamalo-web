@@ -1,5 +1,6 @@
 ---
 import HoneypotField from "@/components/forms/HoneypotField.astro";
+import BookMockup from "@/components/marketing/BookMockup.astro";
 import BookOrderForm from "@/components/marketing/BookOrderForm.astro";
 import Layout from "@/layouts/Layout.astro";
 import {
@@ -49,7 +50,7 @@ const bookPageTitle = `${freeEbookTitle} ${text.titleJoin} ${paidBookTitle} | ${
       </div>
       <aside class="book-summary" aria-label={text.summaryLabel}>
         {siteConfig?.freeEbookCover ? (
-          <img src={siteConfig.freeEbookCover.src} alt={siteConfig.freeEbookCover.alt || freeEbookTitle} width={siteConfig.freeEbookCover.width ?? 300} height={siteConfig.freeEbookCover.height ?? 424} loading="eager" decoding="async" />
+          <BookMockup src={siteConfig.freeEbookCover.src} alt={siteConfig.freeEbookCover.alt || freeEbookTitle} width="13rem" loading="eager" class="book-hero-mockup" />
         ) : (
           <>
             <span>{text.insideYouGet}</span>

@@ -28,7 +28,7 @@ const gatewayButtonLabel = getGatewayButtonLabel(siteConfig, text.orderByGateway
 
 {externalBuyUrl ? (
 	<div class:list={["space-y-3", className]}>
-		<a class="btn-primary w-full" href={externalBuyUrl} rel="noopener">{text.buyExternal}</a>
+		<a class="btn-accent w-full" href={externalBuyUrl} rel="noopener">{text.buyExternal}</a>
 		<p class="lead-note">{text.buyExternalNote}</p>
 	</div>
 ) : bankVisible || gatewayEnabled ? (
@@ -40,10 +40,10 @@ const gatewayButtonLabel = getGatewayButtonLabel(siteConfig, text.orderByGateway
 		<label class="sr-only" for={`${id}-name`}>{text.fullNameLabel}</label>
 		<input id={`${id}-name`} class="form-field" type="text" name="fullName" placeholder={text.fullNamePlaceholder} autocomplete="name" />
 		{gatewayEnabled && (
-			<button class="btn-primary w-full" type="submit" name="paymentMethod" value="comgate">{gatewayButtonLabel}</button>
+			<button class="btn-accent w-full" type="submit" name="paymentMethod" value="comgate">{gatewayButtonLabel}</button>
 		)}
 		{bankVisible && (
-			<button class="btn-secondary w-full" type="submit" name="paymentMethod" value="bank_transfer">{text.orderByBank}</button>
+			<button class:list={[gatewayEnabled ? "btn-secondary" : "btn-accent", "w-full"]} type="submit" name="paymentMethod" value="bank_transfer">{text.orderByBank}</button>
 		)}
 	</form>
 ) : (

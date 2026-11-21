@@ -72,11 +72,11 @@ const languageItems = [
 ];
 ---
 
-<header class="sticky top-0 z-50 border-b border-border bg-white/92 backdrop-blur-md">
+<header class="sticky top-0 z-50 border-b border-border bg-background/92 backdrop-blur-md">
   <div class="container-wide">
     <div class="flex h-16 items-center justify-between gap-3 lg:h-20">
       <a href={withLocalePath('/', locale)} class="inline-flex items-center hover:no-underline" aria-label={t('header.logoHome')}>
-        <BrandLogo size="header" hideWordmarkOnMobile />
+        <BrandLogo size="header" />
       </a>
 
       <nav class="hidden items-center rounded-full border border-border bg-background-secondary/80 p-1 lg:flex" aria-label={t('header.navLabel')}>
@@ -87,15 +87,6 @@ const languageItems = [
 
       <div class="flex items-center gap-2 rounded-full border border-border bg-background px-2 py-1 shadow-sm">
         <div class="hidden items-center gap-2 md:flex">
-          <div class="header-currency-picker" data-currency-picker>
-            <button type="button" class="currency-picker-trigger" data-currency-trigger aria-label={t('header.currencyLabel')} aria-haspopup="listbox" aria-expanded="false">
-              <span data-currency-code>CZK</span>
-              <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"></path></svg>
-            </button>
-            <div class="currency-picker-menu hidden" data-currency-menu role="listbox" aria-label={t('header.currencyLabel')}>
-              <p class="currency-picker-status" data-currency-status>{t('header.loadingCurrencies')}</p>
-            </div>
-          </div>
           {languageSwitcherEnabled && (
             <nav class="flex h-10 items-center rounded-full border border-border bg-background-secondary p-1" aria-label={t('header.languageLabel')}>
               {languageItems.map((language) => (
@@ -150,16 +141,6 @@ const languageItems = [
               ))}
             </nav>
             <div class="mt-2 border-t border-border pt-2 md:hidden">
-              <div class="mobile-currency-control" data-currency-picker>
-                <span>{t('header.currencyLabel')}</span>
-                <button type="button" class="currency-picker-trigger" data-currency-trigger aria-label={t('header.currencyLabel')} aria-haspopup="listbox" aria-expanded="false">
-                  <span data-currency-code>CZK</span>
-                  <svg aria-hidden="true" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"></path></svg>
-                </button>
-                <div class="currency-picker-menu hidden" data-currency-menu role="listbox" aria-label={t('header.currencyLabel')}>
-                  <p class="currency-picker-status" data-currency-status>{t('header.loadingCurrencies')}</p>
-                </div>
-              </div>
               {languageSwitcherEnabled && (
                 <nav class="grid grid-cols-2 gap-2" aria-label={t('header.languageLabel')}>
                   {languageItems.map((language) => (
@@ -266,128 +247,6 @@ const languageItems = [
 <script>
   const dialog = document.getElementById('site-search-dialog') as HTMLDialogElement | null;
   const input = document.getElementById('site-search-input') as HTMLInputElement | null;
-  const currencyPickers = Array.from(document.querySelectorAll<HTMLElement>('[data-currency-picker]'));
-  const preferredCurrencyKey = 'svet-za-malo:preferred-currency';
-  const fallbackCurrencies: Record<string, string> = {
-    CZK: 'Czech Koruna',
-    EUR: 'Euro',
-    USD: 'United States Dollar',
-    GBP: 'British Pound',
-    PLN: 'Polish Zloty',
-  };
-  const priorityCurrencies = ['CZK', 'EUR', 'USD', 'GBP', 'PLN'];
-
-  const getPreferredCurrency = () => {
-    try {
-      return window.localStorage.getItem(preferredCurrencyKey) || 'CZK';
-    } catch {
-      return 'CZK';
-    }
-  };
-
-  const closeCurrencyMenus = () => {
-    currencyPickers.forEach((picker) => {
-      picker.querySelector<HTMLElement>('[data-currency-menu]')?.classList.add('hidden');
-      picker.querySelector<HTMLButtonElement>('[data-currency-trigger]')?.setAttribute('aria-expanded', 'false');
-    });
-  };
-
-  const getOrderedCurrencies = (currencies: Record<string, string>) => {
-    const entries = Object.entries(currencies).sort(([codeA], [codeB]) => codeA.localeCompare(codeB));
-    const prioritized = priorityCurrencies
-      .filter((code) => currencies[code])
-      .map((code) => [code, currencies[code]] as [string, string]);
-
-    return [...prioritized, ...entries.filter(([code]) => !priorityCurrencies.includes(code))];
-  };
-
-  const renderCurrencyOptions = (currencies: Record<string, string>) => {
-    const selectedCurrency = getPreferredCurrency();
-
-    currencyPickers.forEach((picker) => {
-      const menu = picker.querySelector<HTMLElement>('[data-currency-menu]');
-      if (!menu) return;
-
-      menu.textContent = '';
-
-      for (const [code, name] of getOrderedCurrencies(currencies)) {
-        const option = document.createElement('button');
-        option.type = 'button';
-        option.className = 'currency-picker-option';
-        option.dataset.currencyOption = code;
-        option.setAttribute('role', 'option');
-        option.setAttribute('aria-selected', String(code === selectedCurrency));
-
-        const codeEl = document.createElement('strong');
-        codeEl.textContent = code;
-        const nameEl = document.createElement('span');
-        nameEl.textContent = name;
-
-        option.append(codeEl, nameEl);
-        option.addEventListener('click', () => {
-          setPreferredCurrency(code);
-          closeCurrencyMenus();
-        });
-        menu.append(option);
-      }
-    });
-  };
-
-  const setPreferredCurrency = (currency: string) => {
-    currencyPickers.forEach((picker) => {
-      picker.querySelector<HTMLElement>('[data-currency-code]')!.textContent = currency;
-      picker.querySelectorAll<HTMLElement>('[data-currency-option]').forEach((option) => {
-        option.setAttribute('aria-selected', String(option.dataset.currencyOption === currency));
-      });
-    });
-
-    try {
-      window.localStorage.setItem(preferredCurrencyKey, currency);
-    } catch {
-      // Storage can be unavailable in strict privacy modes.
-    }
-
-    window.dispatchEvent(new CustomEvent('preferred-currency-change', { detail: { currency } }));
-  };
-
-  const loadCurrencies = async () => {
-    renderCurrencyOptions(fallbackCurrencies);
-
-    try {
-      const response = await fetch('https://api.frankfurter.dev/v1/currencies');
-      if (!response.ok) throw new Error('Currency API unavailable');
-      const currencies = await response.json() as Record<string, string>;
-      renderCurrencyOptions(currencies);
-      setPreferredCurrency(getPreferredCurrency());
-    } catch {
-      renderCurrencyOptions(fallbackCurrencies);
-      setPreferredCurrency(getPreferredCurrency());
-    }
-  };
-
-  setPreferredCurrency(getPreferredCurrency());
-  loadCurrencies();
-
-  currencyPickers.forEach((picker) => {
-    const trigger = picker.querySelector<HTMLButtonElement>('[data-currency-trigger]');
-    const menu = picker.querySelector<HTMLElement>('[data-currency-menu]');
-
-    trigger?.addEventListener('click', (event) => {
-      event.stopPropagation();
-      const willOpen = menu?.classList.contains('hidden');
-      closeCurrencyMenus();
-      if (willOpen && menu) {
-        menu.classList.remove('hidden');
-        trigger.setAttribute('aria-expanded', 'true');
-      }
-    });
-  });
-
-  document.addEventListener('click', closeCurrencyMenus);
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeCurrencyMenus();
-  });
-
   document.querySelectorAll('[data-open-search]').forEach((button) => {
     button.addEventListener('click', () => {
       if (!dialog) return;

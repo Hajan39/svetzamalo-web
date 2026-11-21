@@ -33,7 +33,7 @@ const bookTitle = getPaidBookTitle(siteConfig);
 const price = siteConfig?.bookPrice || siteConfig?.bookBankAmount;
 const cover = siteConfig?.bookCover;
 const bookHref = withLocalePath("/book/kompletni-pruvodce", locale);
-const freeHref = withLocalePath("/book", locale);
+const freeHref = `${withLocalePath("/book/kompletni-pruvodce", locale)}#ukazka`;
 ---
 
 {paidLive ? (
@@ -49,7 +49,7 @@ const freeHref = withLocalePath("/book", locale);
 				{text.bullets.map((bullet) => <li>{bullet}</li>)}
 			</ul>
 			<div class="book-cta-actions">
-				<a class="btn-primary" href={bookHref} data-cta-source={source}>{text.cta}</a>
+				<a class="btn-accent" href={bookHref} data-cta-source={source}>{text.cta}</a>
 				{price && <span class="book-cta-price">{text.priceLabel}: <strong>{price}</strong></span>}
 			</div>
 			{freeLive && (
@@ -93,11 +93,10 @@ const freeHref = withLocalePath("/book", locale);
 
 	.book-cta-kicker {
 		margin: 0 0 0.3rem;
-		color: var(--primary);
-		font-size: 0.75rem;
-		font-weight: 800;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
+		color: #b44d36;
+		font-size: 0.85rem;
+		font-weight: 600;
+		letter-spacing: 0.02em;
 	}
 
 	.book-cta h2 {

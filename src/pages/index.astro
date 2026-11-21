@@ -2,6 +2,7 @@
 import { Image } from "astro:assets";
 import ArticleCard from "@/components/article/ArticleCard.astro";
 import DestinationCard from "@/components/destination/DestinationCard.astro";
+import BookMockup from "@/components/marketing/BookMockup.astro";
 import LeadCapture from "@/components/marketing/LeadCapture.astro";
 import Layout from "@/layouts/Layout.astro";
 import {
@@ -85,14 +86,12 @@ const freeEbookTitle = getFreeEbookTitle(siteConfig);
 const freeEbookDescription = getFreeEbookDescription(siteConfig);
 const paidBookTitle = getPaidBookTitle(siteConfig);
 const paidBookDescription = getPaidBookDescription(siteConfig);
-const price = siteConfig?.bookPrice || siteConfig?.bookBankAmount || null;
 const featuredArticle = articles[0];
 const secondaryArticles = articles.slice(1, 4);
 const randomArticleCards = randomArticles.length
 	? randomArticles
 	: articles.slice(4, 7);
 const featuredDestinations = destinations.slice(0, 6);
-const destinationCount = destinations.length;
 const text = translations[locale].pages.home;
 const bookText = translations[locale].pages.book;
 const shared = translations[locale].shared;
@@ -122,7 +121,7 @@ const continentLabels = new Intl.ListFormat(shared.htmlLocale, {
 	alternateLocales={homeAlternateLocales}
 >
   <Fragment slot="head">
-    <link rel="preload" as="image" href="/images/hero/mauritius-home-hero.webp" fetchpriority="high" />
+    <link rel="preload" as="image" href="/images/hero/home-hero.webp" fetchpriority="high" />
     <script type="application/ld+json" is:inline set:html={JSON.stringify([
       {
         "@context": "https://schema.org",
@@ -154,49 +153,33 @@ const continentLabels = new Intl.ListFormat(shared.htmlLocale, {
 		<div class="home-hero-overlay"></div>
 		<div class="container-wide home-hero-inner">
 			<div class="home-hero-copy">
-				<p class="section-kicker">{text.kicker}</p>
 				<h1>{text.heroHeading}</h1>
 				<p>{text.heroBody}</p>
 				<div class="hero-actions">
-					<a class="btn-primary" href={withLocalePath('/destinations', locale)}>{text.chooseDestination}</a>
-					<a class="btn-secondary" href={withLocalePath('/articles', locale)}>{text.readArticles}</a>
-				</div>
-			</div>
-
-			{freeEbookAvailable && (
-				<div class="hero-lead-wrap">
-					<LeadCapture
-						source="home_hero"
-						compact
-						kicker={text.freeMaterial}
-						title={text.getFreeEbook(freeEbookTitle)}
-						text={freeEbookDescription}
-						buttonLabel={text.getFreeEbookButton}
-					/>
-				</div>
-			)}
-
-			<div class="home-hero-panel" aria-label={text.quickOverview}>
-				<div>
-					<span>{destinationCount || '27'}+</span>
-					<p>{text.destinationCountLabel}</p>
-				</div>
-				<div>
-					<span>{articleCount || '300'}+</span>
-					<p>{text.articleCountLabel}</p>
-				</div>
-				<div>
-					<span>{text.free}</span>
-					<p>{freeEbookTitle}</p>
+					<a class="btn-accent" href={withLocalePath('/destinations', locale)}>{text.chooseDestination}</a>
+					<a class="btn-on-photo" href={withLocalePath('/articles', locale)}>{text.readArticles}</a>
 				</div>
 			</div>
 		</div>
 	</section>
 
+	{freeEbookAvailable && (
+		<div class="container-wide home-ebook-band">
+			<LeadCapture
+				source="home_hero"
+				variant="feature"
+				cover={{ src: siteConfig?.freeEbookCover?.src || '/images/book/obalka-10-chyb.webp', alt: siteConfig?.freeEbookCover?.alt || freeEbookTitle }}
+				kicker={text.freeMaterial}
+				title={text.getFreeEbook(freeEbookTitle)}
+				text={freeEbookDescription}
+				buttonLabel={text.getFreeEbookButton}
+			/>
+		</div>
+	)}
+
 	<section class="home-intro-band">
 		<div class="container-wide home-intro-grid">
 			<div>
-				<p class="section-kicker">{text.introKicker}</p>
 				<h2>{text.introHeading}</h2>
 				<p>{text.introBody}</p>
 			</div>
@@ -212,7 +195,6 @@ const continentLabels = new Intl.ListFormat(shared.htmlLocale, {
 		<section class="container-wide featured-grid-section">
 			<div class="section-heading-row">
 				<div>
-					<p class="section-kicker">{text.featuredKicker}</p>
 					<h2>{text.featuredHeading}</h2>
 				</div>
 				<a href={withLocalePath('/articles', locale)} class="text-link">{text.allArticles}</a>
@@ -223,7 +205,7 @@ const continentLabels = new Intl.ListFormat(shared.htmlLocale, {
 					{featuredArticle.coverImage ? (
 						<Image src={featuredArticle.coverImage.src} alt={featuredArticle.coverImage.alt || featuredArticle.title} width={900} height={506} loading="eager" />
 					) : (
-						<div class="featured-article-fallback">{featuredArticle.title}</div>
+						<div class="featured-article-fallback" aria-hidden="true"></div>
 					)}
 					<div class="featured-article-copy">
 						<p class="section-kicker">{text.newArticle}</p>
@@ -236,8 +218,15 @@ const continentLabels = new Intl.ListFormat(shared.htmlLocale, {
 				<div class="side-article-list">
 					{secondaryArticles.map((article) => (
 						<a href={withLocalePath(`/articles/${article.slug}`, locale)} class="side-article">
-							<span>{article.countryName || article.articleType?.replace(/-/g, ' ') || shared.guideFallback}</span>
-							<strong>{article.title}</strong>
+							{article.coverImage ? (
+								<Image src={article.coverImage.src} alt="" width={240} height={180} loading="lazy" class="side-article-thumb" />
+							) : (
+								<div class="side-article-thumb side-article-thumb-empty" aria-hidden="true"></div>
+							)}
+							<div>
+								<span>{article.countryName || shared.guideFallback}</span>
+								<strong>{article.title}</strong>
+							</div>
 						</a>
 					))}
 				</div>
@@ -249,7 +238,6 @@ const continentLabels = new Intl.ListFormat(shared.htmlLocale, {
 		<section class="container-wide guides-section">
 			<div class="section-heading-row">
 				<div>
-					<p class="section-kicker">{text.guidesKicker}</p>
 					<h2>{text.guidesHeading}</h2>
 					<p class="guides-intro">{text.guidesIntro}</p>
 				</div>
@@ -265,37 +253,23 @@ const continentLabels = new Intl.ListFormat(shared.htmlLocale, {
 		</section>
 	)}
 
-	{freeEbookAvailable && (
-		<div class="container-wide soft-cta-wrap">
-			<LeadCapture
-				source="home_midpage"
-				kicker={text.freeMaterial}
-				title={text.getFreeEbook(freeEbookTitle)}
-				text={freeEbookDescription}
-				buttonLabel={text.getFreeEbookButton}
-			/>
-		</div>
-	)}
-
 	{paidEbookAvailable && (
-		<div class="container-wide soft-cta-wrap">
-			<div class="book-promo-cta">
-				{siteConfig?.bookCover && <img class="book-promo-cover" src={siteConfig.bookCover.src} alt={siteConfig.bookCover.alt || paidBookTitle} width={siteConfig.bookCover.width ?? 300} height={siteConfig.bookCover.height ?? 424} loading="lazy" decoding="async" />}
-				<div class="book-promo-copy">
-					<p class="section-kicker">{bookText.wantMore}</p>
+		<section class="home-book-band">
+			<div class="container-wide home-book-band-inner">
+				<BookMockup src={siteConfig?.bookCover?.src || '/images/book/obalka-pruvodce.webp'} alt={siteConfig?.bookCover?.alt || paidBookTitle} width="9.5rem" />
+				<div class="home-book-band-copy">
+					<p class="home-book-band-kicker">{bookText.wantMore}</p>
 					<h2>{paidBookTitle}</h2>
 					{paidBookDescription && <p>{paidBookDescription}</p>}
-					{price && <p class="book-promo-price">{bookText.priceLabel}: <strong>{price}</strong></p>}
 				</div>
-				<a class="btn-primary" href={withLocalePath('/book/kompletni-pruvodce', locale)}>{paidBookTitle}</a>
+				<a class="btn-accent" href={withLocalePath('/book/kompletni-pruvodce', locale)}>{translations[locale].components.bookCta.cta}</a>
 			</div>
-		</div>
+		</section>
 	)}
 
 	<section class="container-wide destinations-preview-section">
 		<div class="section-heading-row">
 			<div>
-				<p class="section-kicker">{text.destinationsKicker}</p>
 				<h2>{text.destinationsHeading}</h2>
 				{continentLabels && <p>{text.destinationsIntro(continentLabels)}</p>}
 			</div>
@@ -314,7 +288,6 @@ const continentLabels = new Intl.ListFormat(shared.htmlLocale, {
 	<section class="content-paths-band">
 		<div class="container-wide content-paths-grid">
 			<div>
-				<p class="section-kicker">{text.usageKicker}</p>
 				<h2>{text.usageHeading}</h2>
 			</div>
 			<a href={withLocalePath('/articles', locale) + '?q=itinerar'} class="content-path">
@@ -338,7 +311,6 @@ const continentLabels = new Intl.ListFormat(shared.htmlLocale, {
 	<section class="container-wide latest-section">
 		<div class="section-heading-row">
 			<div>
-				<p class="section-kicker">{text.newsKicker}</p>
 				<h2>{text.newsHeading}</h2>
 			</div>
 			{paidEbookAvailable ? <a class="btn-secondary" href={withLocalePath('/book/kompletni-pruvodce', locale)}>{paidBookTitle}</a> : <a class="text-link" href={withLocalePath('/articles', locale)}>{text.articleArchive}</a>}
@@ -358,7 +330,8 @@ const continentLabels = new Intl.ListFormat(shared.htmlLocale, {
 			<LeadCapture
 				source="home_bottom"
 				compact
-				kicker={text.freeMaterial}
+				cover={{ src: siteConfig?.freeEbookCover?.src || '/images/book/obalka-10-chyb.webp', alt: siteConfig?.freeEbookCover?.alt || freeEbookTitle }}
+				kicker=""
 				title={text.sendFreeEbookTitle(freeEbookTitle)}
 				text={freeEbookDescription}
 				buttonLabel={text.sendChecklist}

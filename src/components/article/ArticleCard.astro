@@ -3,6 +3,7 @@ import { Image } from "astro:assets";
 import { translations } from "@/i18n/translations";
 import { getLangFromUrl, useTranslations } from "@/i18n/utils";
 import type { Article } from "@/types";
+import { articleTypeLabel } from "@/lib/articleTypeLabel";
 
 interface Props {
 	article: Article;
@@ -11,10 +12,8 @@ interface Props {
 
 const { article, variant = "default" } = Astro.props;
 const cover = article.coverImage;
-const typeLabel =
-	article.countryName ||
-	(article.articleType || "destination-guide").replace(/-/g, " ");
 const locale = getLangFromUrl(Astro.url);
+const typeLabel = article.countryName || articleTypeLabel(article.articleType, locale);
 const t = useTranslations(locale);
 const readLabel = t("articleCard.read");
 const dateLocale = translations[locale].shared.dateLocale;
@@ -26,7 +25,7 @@ const dateLocale = translations[locale].shared.dateLocale;
       {cover ? (
         <Image src={cover.src} alt={cover.alt || article.title} width={600} height={450} class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
       ) : (
-        <div class="flex h-full w-full items-center justify-center bg-primary-light px-6 text-center text-sm font-semibold text-primary">{article.title}</div>
+        <div class="article-card-placeholder h-full w-full" aria-hidden="true"></div>
       )}
     </div>
     <div class="px-5 pb-5 pt-4 sm:px-6 sm:pb-6">
@@ -46,6 +45,11 @@ const dateLocale = translations[locale].shared.dateLocale;
 )}
 
 <style>
+  /* No cover yet: a calm sea-to-sand gradient instead of repeating the title. */
+  .article-card-placeholder {
+    background: linear-gradient(135deg, var(--primary-light), var(--background-secondary) 55%, var(--accent-light));
+  }
+
   .article-card-intro {
     display: -webkit-box;
     overflow: hidden;

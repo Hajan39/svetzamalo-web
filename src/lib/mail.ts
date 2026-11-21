@@ -66,15 +66,15 @@ export async function sendFreeEbookEmail(to: string) {
 	const url = SHOP.freeEbookDownloadUrl;
 	return send(
 		to,
-		"Tvůj e-book od Světa za málo",
+		"Tvoje knížka od Světa za málo",
 		layout(
-			"Díky! Tady je tvůj e-book",
-			`<p style="margin:0 0 12px;">Jak jsme slíbili, posíláme e-book <strong>${SHOP.freeEbookTitle}</strong>.</p>
-			 <p style="margin:0;">Najdeš v něm chyby, které zdražují každou cestu — letenky, ubytování, dopravu, jídlo i směnu peněz — a u každé i to, jak se jí vyhnout.</p>
-			 ${button(url, "Stáhnout e-book (PDF)")}
-			 <p style="margin:0;font-size:13px;color:#5a6b7b;">Odkaz nevyprší, stáhnout si ho můžeš kdykoli.</p>`,
+			"Posíláme slíbenou knížku",
+			`<p style="margin:0 0 12px;">Díky za zájem! Posíláme ti knížku <strong>${SHOP.freeEbookTitle}</strong>.</p>
+			 <p style="margin:0;">Najdeš v ní deset chyb, které nás na cestách přišly nejdráž: u letenek, ubytování, dopravy, jídla i směny peněz. A u každé radu, jak se jí vyhnout.</p>
+			 ${button(url, "Stáhnout knížku (PDF)")}
+			 <p style="margin:0;font-size:13px;color:#5a6b7b;">Odkaz nevyprší, knížku si můžeš stáhnout kdykoli.</p>`,
 		),
-		`Díky! Tady je tvůj e-book: ${SHOP.freeEbookTitle}\n\nStáhnout: ${url}\n\n${SHOP.sellerName}, IČO ${SHOP.sellerIco}\n${SHOP.siteUrl}`,
+		`Díky za zájem! Posíláme ti knížku ${SHOP.freeEbookTitle}.\n\nStáhnout: ${url}\n\n${SHOP.sellerName}, IČO ${SHOP.sellerIco}\n${SHOP.siteUrl}`,
 	);
 }
 
@@ -86,7 +86,7 @@ export async function sendSampleChapterEmail(to: string) {
 		layout(
 			"Tady je ukázka z průvodce",
 			`<p style="margin:0 0 12px;">Posíláme kapitolu <strong>Peníze a platební karty</strong> z knihy <strong>${SHOP.paidBookTitle}</strong> a k ní obsah všech 22 kapitol.</p>
-			 <p style="margin:0;">Je to přesně ten styl a hloubka, jakou má zbytek knihy: konkrétní postupy, žádné obecné rady.</p>
+			 <p style="margin:0;">Stejně je psaná celá kniha: konkrétní postupy, žádné obecné rady.</p>
 			 ${button(url, "Stáhnout ukázku (PDF)")}
 			 <p style="margin:0;font-size:13px;color:#5a6b7b;">Celý průvodce: <a href="${SHOP.siteUrl}/book/kompletni-pruvodce" style="color:#0f6cbd;">svetzamalo.cz/book/kompletni-pruvodce</a></p>`,
 		),
@@ -118,7 +118,7 @@ export async function sendBankInstructionsEmail(order: {
 
 	return send(
 		order.email,
-		`Objednávka ${SHOP.paidBookTitle} — platební údaje`,
+		`Objednávka ${SHOP.paidBookTitle}: platební údaje`,
 		layout(
 			"Máme tvou objednávku",
 			`<p style="margin:0 0 14px;">Díky za objednávku <strong>${SHOP.paidBookTitle}</strong>. Zbývá jen zaplatit převodem:</p>
@@ -134,14 +134,14 @@ export async function sendPaidBookEmail(to: string, token: string) {
 	const url = `${SHOP.siteUrl}/api/ebook/download?token=${encodeURIComponent(token)}`;
 	return send(
 		to,
-		`${SHOP.paidBookTitle} je tvůj — odkaz ke stažení`,
+		`${SHOP.paidBookTitle}: odkaz ke stažení`,
 		layout(
-			"Platba přijata, děkujeme!",
+			"Platba dorazila, děkujeme!",
 			`<p style="margin:0 0 12px;">Tady je <strong>${SHOP.paidBookTitle}</strong> ke stažení.</p>
 			 ${button(url, "Stáhnout knihu")}
-			 <p style="margin:0;font-size:13px;color:#5a6b7b;">Odkaz je osobní — ulož si soubor k sobě, ať ho máš po ruce i offline.</p>`,
+			 <p style="margin:0;font-size:13px;color:#5a6b7b;">Odkaz je jen pro tebe. Knihu si ulož, ať ji máš po ruce i bez internetu.</p>`,
 		),
-		`Platba přijata. ${SHOP.paidBookTitle} ke stažení:\n${url}\n\n${SHOP.sellerName}, IČO ${SHOP.sellerIco}`,
+		`Platba dorazila, děkujeme! ${SHOP.paidBookTitle} ke stažení:\n${url}\n\n${SHOP.sellerName}, IČO ${SHOP.sellerIco}`,
 	);
 }
 

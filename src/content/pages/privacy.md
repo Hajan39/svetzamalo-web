@@ -32,12 +32,12 @@ Platby kartou a online platby jsou zpracovávány prostřednictvím platební br
 
 ## Uchování dat
 
-E-mailové adresy a jména jsou uchovávána po dobu nezbytnou pro splnění výše uvedených účelů. Data nejsou prodávána ani sdílena s třetími stranami, s výjimkou poskytovatelů nezbytných technických služeb.
+E-mailové adresy a jména jsou uchovávána po dobu nezbytnou pro splnění výše uvedených účelů. Údaje neprodáváme ani nepředáváme třetím stranám, s výjimkou poskytovatelů nezbytných technických služeb.
 
 ## Vaše práva
 
-Máte právo na přístup k vašim osobním údajům, jejich opravu nebo výmaz. Žádost zašlete na: info@svetzamalo.cz.
+Máte právo na přístup ke svým osobním údajům, jejich opravu nebo výmaz. Žádost zašlete na: info@svetzamalo.cz.
 
 ## Analytika a cookies
 
-Web v základním nastavení nepoužívá analytické nástroje ani reklamní cookies. V případě zapnutí analytiky budeme informovat prostřednictvím cookie lišty.
+Web v základním nastavení nepoužívá analytické nástroje ani reklamní cookies. Pokud analytiku zapneme, budeme o tom informovat prostřednictvím cookie lišty.

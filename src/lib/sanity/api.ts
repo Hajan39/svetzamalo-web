@@ -297,7 +297,7 @@ function transformDestination(destination: SanityCountry): Destination {
 			.replace(/\s+/g, " ")
 			.trim()
 			.slice(0, 160) ||
-		`Lowcost průvodce pro ${name}: rozpočet, doprava, tipy a praktické informace.`;
+		`${name} levně: rozpočet, doprava a praktické tipy z našich cest.`;
 
 	return {
 		id: destination._id,

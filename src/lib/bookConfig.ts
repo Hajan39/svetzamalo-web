@@ -1,12 +1,12 @@
 import type { SiteConfig } from "@/types";
 import { normalizePaymentAmount } from "@/lib/bankTransfer";
 
-export const DEFAULT_FREE_EBOOK_TITLE = "Lowcost startovní balíček";
+export const DEFAULT_FREE_EBOOK_TITLE = "10 nejdražších cestovatelských chyb";
 export const DEFAULT_FREE_EBOOK_DESCRIPTION =
-	"10 nejčastějších chyb, které zdražují každou cestu: letenky, ubytování, doprava, jídlo, směna peněz, pozdní rezervace, aplikace, turistické pasti a drahá data.";
+	"Sepsali jsme deset chyb, které nás na cestách stály nejvíc peněz: letenky, spaní, doprava, jídlo, směna peněz, data v mobilu i turistické pasti. Krátké čtení na jeden večer, které ti pošleme zdarma.";
 export const DEFAULT_PAID_BOOK_TITLE = "Kompletní cestovatelský průvodce";
 export const DEFAULT_PAID_BOOK_DESCRIPTION =
-	"Průvodce na 235 stranách: dokumenty, letenky, ubytování, zdraví, pojištění, peníze, mobilní tarify a aplikace. Levně a chytře do celého světa.";
+	"Deset let cestujeme po světě a skoro každou chybu jsme si nejdřív zkusili sami. V téhle knize je všechno, co jsme se při tom naučili. Ať to máš jednodušší než my.";
 
 function cleanValue(value: string | null | undefined, fallback: string) {
 	return value?.trim() || fallback;

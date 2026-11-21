@@ -1,5 +1,6 @@
 ---
 import ArticleCard from "@/components/article/ArticleCard.astro";
+import { articleTypeLabel } from "@/lib/articleTypeLabel";
 import Layout from "@/layouts/Layout.astro";
 import { getContinentLabel } from "@/lib/continentLabels";
 import {
@@ -170,7 +171,7 @@ function articleMatchesFilters(
 }
 
 function getArticleTypeLabel(type: string) {
-	return type.replace(/-/g, " ");
+	return articleTypeLabel(type, locale);
 }
 
 function currentPageSeed(page: number) {

@@ -1,5 +1,6 @@
 ---
 import { Image } from "astro:assets";
+import { articleTypeLabel } from "@/lib/articleTypeLabel";
 import InteractiveChecklist from "@/components/article/InteractiveChecklist.astro";
 import ArticleCard from "@/components/article/ArticleCard.astro";
 import BookCta from "@/components/marketing/BookCta.astro";
@@ -38,7 +39,7 @@ const isChecklistArticle =
 const text = translations[locale].pages.articleDetail;
 const articleLabel =
 	article.countryName ||
-	(article.articleType || text.defaultType).replace(/-/g, " ");
+	articleTypeLabel(article.articleType, locale);
 
 const articleHtml = article.htmlContent || text.emptyContent;
 

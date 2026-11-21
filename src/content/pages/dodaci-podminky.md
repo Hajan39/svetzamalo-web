@@ -29,7 +29,7 @@ Platby jsou zpracovávány prostřednictvím platební brány [Comgate, a.s.](ht
 
 Při platbě kartou budete přesměrováni na zabezpečenou platební bránu ComGate. Po zadání údajů o kartě proběhne ověření a platba je zúčtována okamžitě. Platební údaje jsou přenášeny šifrovaně a nejsou ukládány na našich serverech.
 
-Akceptujeme karty Visa, Mastercard a Maestro.
+Přijímáme karty Visa, Mastercard a Maestro.
 
 ### Platební tlačítka bank
 

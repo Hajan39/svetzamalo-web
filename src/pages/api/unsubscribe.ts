@@ -17,7 +17,7 @@ function page(title: string, body: string, status = 200) {
  */
 export const GET: APIRoute = async ({ url }) => {
 	const token = url.searchParams.get("token")?.trim();
-	if (!token) return page("Chybí odkaz", "Tento odkaz na odhlášení není úplný. Napiš nám a odhlásíme tě ručně.", 400);
+	if (!token) return page("Odkaz není úplný", "V odkazu na odhlášení něco chybí. Napiš nám a odhlásíme tě ručně.", 400);
 	if (!isDbConfigured()) return page("Zkus to později", "Odhlášení se teď nepovedlo uložit. Zkus odkaz za chvíli znovu.", 503);
 
 	try {
@@ -28,7 +28,7 @@ export const GET: APIRoute = async ({ url }) => {
 			RETURNING id
 		`) as unknown as { id: number }[];
 		if (rows.length === 0) return page("Odkaz neplatí", "Tento odkaz na odhlášení neznáme. Napiš nám a odhlásíme tě ručně.", 404);
-		return page("Odhlášeno", "Další e-maily už nepřijdou. Díky, že jsi u nás byl/a.");
+		return page("Odhlášeno", "Další e-maily už ti nepošleme. Ať se ti dobře cestuje!");
 	} catch (error) {
 		console.error("[unsubscribe] failed:", error);
 		return page("Zkus to později", "Odhlášení se teď nepovedlo uložit. Zkus odkaz za chvíli znovu.", 503);
