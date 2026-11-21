@@ -43,6 +43,7 @@ export default defineConfig({
 		domains: ['cdn.sanity.io'],
 	},
 	vite: {
+		// @ts-expect-error -- Astro 6 is typed against Vite 7, @tailwindcss/vite resolves Vite 8 types (runtime is fine). Remove after the Astro 7 upgrade.
 		plugins: [tailwindcss()],
 		optimizeDeps: {
 			include: [
