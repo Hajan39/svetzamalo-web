@@ -19,8 +19,38 @@ export function db(): NeonQueryFunction<false, false> {
 			"DATABASE_URL is not set — configure the Neon connection string in Vercel.",
 		);
 	}
-	if (!client) client = neon(DATABASE_URL);
+	if (!client) {
+		client =
+			import.meta.env.DEV && DATABASE_URL.startsWith("pglite:")
+				? pgliteClient(DATABASE_URL.slice("pglite:".length))
+				: neon(DATABASE_URL);
+	}
 	return client;
+}
+
+/**
+ * Local development only (DATABASE_URL=pglite:<data dir>): an in-process
+ * Postgres (PGlite) instead of Neon, so orders can be tested without any
+ * database server. db/schema.sql is applied on start; it is idempotent.
+ * Callers only use the tagged-template form, which is all this emulates.
+ * The import.meta.env.DEV guard lets the production build drop PGlite.
+ */
+function pgliteClient(dataDir: string): NeonQueryFunction<false, false> {
+	const ready = (async () => {
+		const [{ PGlite }, { readFile }] = await Promise.all([
+			import("@electric-sql/pglite"),
+			import("node:fs/promises"),
+		]);
+		const pg = await PGlite.create(dataDir);
+		await pg.exec(await readFile("db/schema.sql", "utf8"));
+		return pg;
+	})();
+	const query = async (strings: TemplateStringsArray, ...values: unknown[]) => {
+		const text = strings.reduce((sql, part, i) => `${sql}$${i}${part}`);
+		const result = await (await ready).query(text, values);
+		return result.rows;
+	};
+	return query as unknown as NeonQueryFunction<false, false>;
 }
 
 export interface OrderRow {
