@@ -68,6 +68,15 @@ const cs = {
 		numberLocale: "cs-CZ",
 		timeLocale: "cs-CZ",
 		guideFallback: "Průvodce",
+		books: {
+			freeTitle: "10 nejdražších cestovatelských chyb",
+			freeDescription:
+				"Sepsali jsme deset chyb, které nás na cestách stály nejvíc peněz. Krátké čtení na jeden večer, které ti ušetří plno nervů a výdajů na cestách, ti pošleme úplně zdarma.",
+			paidTitle: "Kompletní cestovatelský průvodce",
+			paidDescription:
+				"Více než deset let cestujeme po celém světě a za tu dobu jsme zažili už spoustu problémů, krizových situací, podvodů a drahých chyb. A tak jsme napsali tuto knihu, abychom ostatním cestovatelům usnadnili jejich cestování a ušetřili je zbytečných výdajů. Ať to máš jednodušší než my.",
+			paidTagline: "„Kniha, kterou bychom si sami přáli mít na začátku svých cest.“",
+		},
 		continents: {
 			europe: "Evropa",
 			asia: "Asie",
@@ -158,7 +167,7 @@ const cs = {
 			kicker: "Z našich cest",
 			heroHeading: "Cestuj víc, utrácej míň",
 			heroBody:
-				"Za deset let jsme projeli 46 zemí a velký rozpočet jsme na to nikdy neměli. Ukážeme ti, kam vyrazit, na kolik tě cesta vyjde a jak si ji užít bez zbytečného utrácení.",
+				"Praktické tipy, návody, zkušenosti a průvodce k jednotlivým destinacím, díky kterým objevíš svět bez zbytečných výdajů. Cestuj chytře, efektivně a levně.",
 			chooseDestination: "Vybrat destinaci",
 			readArticles: "Číst články",
 			quickOverview: "Rychlý přehled webu",
@@ -166,15 +175,9 @@ const cs = {
 			articleCountLabel: "praktických článků",
 			free: "Zdarma",
 			introKicker: "Kde začít",
-			introHeading: "Nevíš, kam jet? Začni u země, která tě láká.",
+			introHeading: "Nevíš kam jet?",
 			introBody:
-				"U každé země najdeš, co stojí za vidění, kdy jet a s jakým rozpočtem počítat. Všechno si přečteš zdarma. A kdo chce mít celé plánování od letenky po pojištění pohromadě, sáhne po naší knize.",
-			proof1Title: "Kde šetřit a kde ne",
-			proof1Text: "Na letence a ubytování se dá ušetřit hodně. Na pojištění a bezpečí se šetřit nevyplácí. U každé cesty píšeme, kudy ta hranice vede.",
-			proof2Title: "Plán na jeden večer",
-			proof2Text: "Doprava, spaní, jídlo i to, kdy je nejlepší jet. U každé země pohromadě, ať plánování zvládneš za jeden večer.",
-			proof3Title: "Tipy do mailu",
-			proof3Text: "Pošleme ti naši knížku zdarma a čas od času tip, který nadchl i nás.",
+				"Inspiruj se našimi průvodci k jednotlivým zemím, přečti si články o cestování, nebo si stáhni naši knížku zdarma, která ti pomůže s plánováním a ušetří spoustu peněz a nervů.",
 			guidesKicker: "Než vyrazíš",
 			guidesHeading: "Návody, jak cestovat levně",
 			guidesIntro: "Letenky, karty, pojištění a data v mobilu. Tohle se ti bude hodit, ať míříš kamkoli.",
@@ -183,8 +186,7 @@ const cs = {
 			allArticles: "Všechny články",
 			newArticle: "Nový článek",
 			readGuide: "Číst průvodce",
-			freeMaterial: "Dárek pro tebe",
-			getFreeEbook: (name: string) => `Naše knížka „${name}“ je zdarma`,
+			getFreeEbook: (name: string) => `Stáhni si nový ebook „${name}“ úplně ZDARMA`,
 			getFreeEbookButton: "Pošlete mi ji",
 			sendFreeEbookTitle: (name: string) => `Ještě nemáš naši knížku „${name}“?`,
 			destinationsKicker: "Destinace",
@@ -291,7 +293,7 @@ const cs = {
 			freeNote: "Pošleme ti ji do mailu. Nespamujeme, odhlásit se můžeš jedním klikem.",
 			freeUnavailable:
 				"Knížku zdarma ještě dolaďujeme. Brzy tu bude.",
-			wantMore: "Naše velká kniha",
+			wantMore: "Myslíš to s cestováním vážně? Pak tu pro tebe máme kompletního průvodce!",
 			priceLabel: "Cena",
 			fullNameLabel: "Jméno a příjmení",
 			fullNamePlaceholder: "Jméno a příjmení",

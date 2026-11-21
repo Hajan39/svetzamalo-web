@@ -19,9 +19,9 @@ let siteConfig = await fetchSiteConfig(locale);
 if (locale === "en" && !siteConfig) siteConfig = await fetchSiteConfig("cs");
 
 const price = siteConfig?.bookPrice || siteConfig?.bookBankAmount || null;
-const paidBookTitle = getPaidBookTitle(siteConfig) || "Kompletní cestovatelský průvodce";
-const paidBookDescription = getPaidBookDescription(siteConfig);
-const freeEbookTitle = getFreeEbookTitle(siteConfig);
+const paidBookTitle = getPaidBookTitle(locale);
+const paidBookDescription = getPaidBookDescription(locale);
+const freeEbookTitle = getFreeEbookTitle(locale);
 const freeEbookAvailable = isFreeEbookEnabled(siteConfig);
 const text = translations[locale].pages.book;
 const about = translations[locale].pages.about;
@@ -62,73 +62,83 @@ const sampleUrl = "#ukazka";
 const topics = [
 	{
 		heading: "Plánování bez cestovky",
-		body: "Výběr destinace krok za krokem, tvorba trasy a jak naplánovat, co v zemi vidět.",
+		body: "Rozdíl mezi cestováním a dovolenou, výběr destinace, plánování trasy a jak zjistit, co v zemi stojí za to vidět.",
 	},
 	{
-		heading: "Dokumenty a vstup do země",
-		body: "Pas, víza, povolená délka pobytu a co se stane, když v zemi zůstaneš déle.",
+		heading: "Doklady a vstup do země",
+		body: "Pas, víza a jak o ně zažádat, povolená délka pobytu a co ti hrozí, když v zemi zůstaneš déle.",
 	},
 	{
-		heading: "Zdraví, bezpečnost a pojištění",
-		body: "Nemoci, zranění, dostupnost péče, léky, očkování. Jak vybrat pojištění a co dělat při pojistné události.",
+		heading: "Zdraví a pojištění",
+		body: "Nemoci a zranění na cestách, dostupnost péče, lékárnička a očkování. Jak vybrat pojištění a co dělat, když tě okradou nebo onemocníš.",
 	},
 	{
 		heading: "Peníze a platební karty",
-		body: "Karty bez poplatků, výběry z bankomatů v zahraničí a jak na směnu – jakou měnu vzít a kde.",
+		body: "Jaké karty mít s sebou, jak vybírat z bankomatů v zahraničí a jakou měnu si vzít.",
 	},
 	{
-		heading: "Letecká doprava a letenky",
-		body: "Skryté triky na levné letenky, vyhledávače, nízkonákladovky, chybné tarify, zavazadla a letištní proces.",
+		heading: "Letenky, letiště a doprava",
+		body: "Triky na levnější letenky, vyhledávače, nízkonákladovky a chybné tarify. Letiště a přestupy krok za krokem, auto, autobus, vlak i stopování.",
 	},
 	{
-		heading: "Ubytování a stravování",
-		body: "Jak ušetřit na ubytování – nebo jak za něj neplatit vůbec. Stravování v Evropě i tropech.",
+		heading: "Ubytování a jídlo",
+		body: "Jak ušetřit na ubytování a jak za něj neplatit vůbec. A jak se levně a dobře najíst v Evropě i v tropech.",
 	},
 	{
-		heading: "Balení, jazyk a mobilní tarif",
-		body: "Co balit a co ne, překonání jazykové bariéry, mobilní tarify, eSIM a nejlepší offline aplikace.",
+		heading: "Balení, jazyk a telefon",
+		body: "Co do příručního a co do odbaveného zavazadla, kufr nebo krosna, jak se domluvit bez jazyka. Roaming, místní SIM, eSIM a deset offline aplikací.",
 	},
 	{
-		heading: "Pokročilé cestování",
-		body: "Luxusní destinace bez luxusního rozpočtu, práce na cestách a taky otázka, jestli vyrazit s parťákem, nebo sólo.",
+		heading: "Pro pokročilé",
+		body: "Parťák, nebo sólo, bezpečí v rizikových zemích, práce na cestách a pět „nedostupných“ míst, která se dají procestovat levně: Seychely, Havaj, Austrálie, Maledivy a Bora Bora.",
 	},
+];
+
+// The problem the book solves, in the reader's words (owners' copy).
+const problems = [
+	"Cestování miluješ, ale ceny letenek tě často odradí?",
+	"Nevíš, kde hledat skutečně výhodné nabídky?",
+	"Máš pocit, že plánování levné dovolené zabere nekonečně času?",
+	"Bojíš se, že při hledání nejlevnější varianty naletíš nebo uděláš chybu?",
+	"Sleduješ cestovatelské profily a říkáš si, jak je možné, že ostatní cestují tak často?",
+	"Máš seznam míst, která chceš navštívit, ale stále čekáš na „lepší finanční situaci“?",
 ];
 
 // Qualifying the reader is part of selling: someone who recognises themselves
 // buys, and someone who does not is spared a refund request. Both lists are
 // drawn from what the book actually covers above, not invented.
 const forWho = [
-	"Chystáš první cestu mimo Evropu a nechceš platit cestovce za něco, co zvládneš i bez ní.",
-	"Cestuješ pravidelně, ale máš pocit, že za letenky a ubytování dáváš víc, než je nutné.",
+	"Chceš si cestu zařídit sám, bez cestovky, a nevíš, kde začít.",
+	"Cestuješ poprvé, nebo už máš pár cest za sebou a chceš to dělat levněji a s menšími starostmi.",
 	"Chceš mít před odletem jasno v dokladech, pojištění a penězích a nehledat to po fórech.",
-	"Plánuješ delší cestu nebo práci na cestách a potřebuješ ucelený návod, ne pár tipů.",
+	"Láká tě delší cesta, práce na cestách nebo místa, která vypadají nedostupně, třeba Seychely nebo Maledivy.",
 ];
 
 const notForWho = [
 	"Hledáš itinerář na jednu konkrétní zemi. Ten najdeš zdarma v článcích tady na webu.",
-	"Chceš all-inclusive dovolenou bez plánování. Průvodce tě naopak naučí naplánovat si cestu po svém.",
+	"Chceš cestovat co nejlevněji za každou cenu. Radíme, kde ušetřit, ale taky kdy si zážitek zaplatit.",
 ];
 
 const outcomes = [
 	{
 		icon: "✈",
-		heading: "Najdeš letenku za rozumnou cenu",
-		body: "Ukážeme ti, kdy a kde hledat a proč stejný let jednou stojí málo a jindy majlant. Projdeme vyhledávače, nízkonákladovky, chybné tarify i to, jak zvládnout přestup a nezaplatit za zavazadlo víc než za letenku. Jen doprava má v knize 55 stran.",
+		heading: "Najdeš levnější letenku",
+		body: "Kdy hledat (v Evropě 2 až 3 měsíce předem, na dlouhé lety 4 až 6 měsíců), k čemu je anonymní okno, rozdělené rezervace a hlídání cen. A proč se vyplatí letět z Vídně, Berlína nebo Krakova: letenka odtud může stát i polovinu toho, co z Prahy.",
 	},
 	{
-		icon: "🛂",
-		heading: "Vyřešíš doklady a pojištění bez nervů",
-		body: "Pas, víza, povolená délka pobytu a co se stane, když v zemi zůstaneš déle. A pojištění, které vybíráš podle toho, co kryje, ne podle ceny. Napíšeme ti i to, jak mluvit s asistenční službou, když se něco stane.",
+		icon: "🛏",
+		heading: "Ušetříš na ubytování",
+		body: "Jak platit za spaní míň a kdy za něj neplatit vůbec: couchsurfing, hlídání domu, nocleh a jídlo za pár hodin práce, výměna bydlení nebo spaní v autě a pod stanem. U každé možnosti píšeme, kdy se hodí a kdy ne.",
 	},
 	{
 		icon: "💳",
-		heading: "Neztratíš peníze na poplatcích",
-		body: "Směnárna na letišti, přepočet měny na terminálu, poplatek za výběr. Každá položka je malá, dohromady klidně tisícovka za týden. V knize je, jak se tomu vyhnout: jaká karta, jaká měna a kolik hotovosti brát s sebou.",
+		heading: "Nepřijdeš o peníze na poplatcích",
+		body: "Proč mít dvě karty od různých poskytovatelů, jaká karta ti dá lepší kurz, jak vybírat z bankomatů v zahraničí a jakou měnu si vzít s sebou. Tuhle kapitolu ti pošleme i zdarma.",
 	},
 	{
-		icon: "🎒",
-		heading: "Sbalíš se a nezůstaneš bez internetu",
-		body: "Co balit a co nechat doma, krosna nebo kufr, roaming, lokální SIM nebo eSIM. A deset offline aplikací, které na cestách opravdu používáme, a taky rada, jak se nestát otrokem telefonu.",
+		icon: "🩺",
+		heading: "Budeš vědět, na co jsi pojištěný",
+		body: "Základ jsou léčebné výlohy. Ukážeme, co hledat v pojistných podmínkách, co dělat při krádeži, nemoci nebo zranění a jak mluvit s asistenční službou. A k tomu pas, víza a co hrozí, když v zemi zůstaneš déle.",
 	},
 ];
 
@@ -226,8 +236,8 @@ const jsonLd = {
 			<h1>Kompletní cestovatelský průvodce</h1>
 			<p class="book-guide-subtitle">Levně a chytře do celého světa</p>
 			<div class="sales-hero-text">
-				<p>Deset let cestujeme po světě a skoro každou chybu jsme si nejdřív zkusili sami. Přepláceli jsme letenky, platili poplatky, o kterých jsme nevěděli, a jednou jsme skončili i v nemocnici.</p>
-				<p>Všechno, co jsme se při tom naučili, jsme sepsali do jedné knihy. Ať to máš jednodušší a levnější než my.</p>
+				<p>{paidBookDescription}</p>
+				<p class="sales-hero-tagline">{translations[locale].shared.books.paidTagline}</p>
 			</div>
 			<ul class="book-guide-stats">
 				<li>235 stran</li>
@@ -236,17 +246,33 @@ const jsonLd = {
 			</ul>
 			<div class="sales-hero-actions">
 				<a class="btn-accent" href="#objednat">{text.buyGuide}</a>
-				<a class="text-link" href={sampleUrl}>Ukaž mi kapitolu zdarma</a>
+				<a class="text-link" href={sampleUrl}>Ukázka knihy zdarma</a>
 			</div>
 		</div>
 	</section>
 
 	<section class="sales-band">
+		<div class="container-narrow sales-story sales-problem">
+			<h2>Kolik cest za rok bys podnikl, kdyby tě nestály tolik peněz?</h2>
+			<ul class="sales-list sales-list-dot">
+				{problems.map((item) => <li>{item}</li>)}
+			</ul>
+			<p class="sales-problem-answer">Přitom existuje spousta způsobů, jak cestovat chytřeji. Jen je potřeba vědět, kde hledat a jak to celé uchopit.</p>
+		</div>
+	</section>
+
+	<section class="container-narrow sales-story sales-solution">
+		<h2>Sami jsme si tím prošli</h2>
+		<p>Všechno, co jsme se naučili při plánování našich cest, jsme spojili do jednoho praktického průvodce. Žádné zbytečné složitosti ani teorie, kterou nikdy nevyužiješ. Jen konkrétní postupy, nástroje, tipy a zkušenosti, díky kterým budeš plánovat cesty chytřeji a ušetříš peníze.</p>
+		<p>Ať plánuješ svůj první výlet na vlastní pěst, nebo už máš kus světa procestovaný, najdeš v něm inspiraci, jak za své peníze zažít víc.</p>
+	</section>
+
+	<section class="sales-band">
 		<div class="container-narrow sales-story">
-			<h2>Na první velké cestě jsme přepláceli skoro všude</h2>
-			<p>Cestovat jsme začali jako studenti s prázdnou kapsou. Letenky jsme kupovali, když jsme si vzpomněli, ne když byly levné. Peníze jsme měnili na letišti, protože to bylo po ruce. Pojištění jsme vybírali podle ceny, a ne podle toho, co kryje. Na účtence nic z toho nevidíš, ale dohromady to klidně dělá tisícovku za týden.</p>
-			<p>Po každé cestě nám zůstal seznam věcí, které bychom příště udělali levněji a chytřeji. A ten seznam se pořád opakoval: doklady na poslední chvíli, letenka koupená ve špatný týden, karta s poplatkem za každý výběr. Okradli nás, podvedli nás a jednou jsme skončili v nemocnici. Každá taková chyba nás něco naučila.</p>
-			<p>Z toho seznamu je tahle kniha. Všechno v pořadí, v jakém cestu opravdu plánuješ: kam, kdy, za kolik, s jakými doklady, pojištěním a kartou. A co dělat, když se něco pokazí.</p>
+			<h2>Všechno jsme se naučili na vlastních chybách</h2>
+			<p>Na první cesty jsme vyráželi jako chudí vysokoškoláci. Chtěli jsme vidět a zažít co nejvíc, a tak jsme hledali, jak to zvládnout s co nejmenšími penězi. Od té doby uběhlo deset let.</p>
+			<p>Nebylo to vždycky růžové. Mnohokrát jsme se spálili a nachytali, okradli nás, podvedli nás a jednou jsme skončili i v nemocnici. Každá taková komplikace nás něco naučila.</p>
+			<p>Z toho všeho je tahle kniha. Ušetří ti spoustu hledání, pokusů a omylů a pomůže ti vyhnout se zbytečným problémům a drahým nedorozuměním. Nejde v ní o to cestovat co nejlevněji za každou cenu. Ukazujeme, kde má smysl ušetřit a kde se naopak vyplatí připlatit si za zážitek. Jak píšeme na konci knihy: šetři s rozumem a utrácej srdcem.</p>
 		</div>
 	</section>
 
@@ -255,7 +281,7 @@ const jsonLd = {
 			<img class="sales-author-photo" src="/images/book/autori.jpg" alt="Jan a Kateřina Hančovi před Uluru v Austrálii" width="1473" height="1106" loading="lazy" decoding="async" />
 			<div>
 				<h2>Ahoj, jsme Jan a Kateřina</h2>
-				<p>Za deset let jsme projeli 46 zemí v Evropě, Asii, Africe, Americe i v Pacifiku a skoro dva roky jsme žili v Austrálii a na Novém Zélandu. Nikdy jsme neměli velký rozpočet, takže jsme se museli naučit cestovat chytře.</p>
+				<p>Za deset let jsme procestovali 46 zemí v Evropě, Asii, Africe a v Severní, Střední i Jižní Americe, poznali tropické ostrovy v Pacifiku a skoro dva roky jsme žili v Austrálii a na Novém Zélandu. Víc než velká města nás táhne příroda a radši jednu zemi projedeme pořádně, než abychom jich stihli pět.</p>
 				<p>Od roku 2020 píšeme Svět za málo a o cestování povídáme na školách, v knihovnách a v cestovatelských klubech. Zatím to bylo {about.pastEvents.length} besed.</p>
 				<a href={withLocalePath('/about', locale)} class="text-link">Víc o nás a o přednáškách</a>
 			</div>
@@ -267,7 +293,7 @@ const jsonLd = {
 			<div class="section-heading-row">
 				<div>
 					<h2>S knihou v ruce…</h2>
-					<p>Tohle jsou věci, které nás na cestách stály nejvíc peněz a nervů. V knize je u každé přesný postup.</p>
+					<p>Na těchhle věcech se dá na cestách nejvíc ušetřit, nebo prodělat. V knize je u každé konkrétní postup.</p>
 				</div>
 			</div>
 			<div class="sales-outcomes">
@@ -513,6 +539,8 @@ const jsonLd = {
 
 	.sales-hero-text p { margin: 0 0 0.75rem; font-size: 1.1rem; }
 
+	.sales-hero-text .sales-hero-tagline { margin-top: 0.85rem; font-style: italic; }
+
 	.sales-hero .book-guide-stats { justify-content: center; margin: 0.5rem 0 1.5rem; }
 
 	.sales-hero-actions {
@@ -529,6 +557,25 @@ const jsonLd = {
 	.sales-story { padding-block: clamp(2.5rem, 6vw, 4rem); }
 
 	.sales-story h2 { margin-bottom: 1rem; }
+
+	.sales-problem .sales-list { margin-bottom: 1.5rem; }
+
+	.sales-solution p:last-child { margin-bottom: 0; }
+
+	.sales-list-dot li::before {
+		content: "";
+		position: absolute;
+		top: 0.6em;
+		left: 0.45rem;
+		width: 0.4rem;
+		height: 0.4rem;
+		border-radius: 50%;
+		background: var(--primary);
+	}
+
+	.sales-problem .sales-list li { font-size: 1.0625rem; }
+
+	.sales-problem .sales-problem-answer { margin: 0; color: var(--foreground); font-weight: 600; }
 
 	.sales-author {
 		display: grid;

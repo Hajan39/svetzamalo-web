@@ -82,10 +82,10 @@ if (locale === "en" && randomArticles.length === 0 && articleCount > 3) {
 
 const freeEbookAvailable = isFreeEbookEnabled(siteConfig);
 const paidEbookAvailable = isPaidEbookEnabled(siteConfig);
-const freeEbookTitle = getFreeEbookTitle(siteConfig);
-const freeEbookDescription = getFreeEbookDescription(siteConfig);
-const paidBookTitle = getPaidBookTitle(siteConfig);
-const paidBookDescription = getPaidBookDescription(siteConfig);
+const freeEbookTitle = getFreeEbookTitle(locale);
+const freeEbookDescription = getFreeEbookDescription(locale);
+const paidBookTitle = getPaidBookTitle(locale);
+const paidBookDescription = getPaidBookDescription(locale);
 const featuredArticle = articles[0];
 const secondaryArticles = articles.slice(1, 4);
 const randomArticleCards = randomArticles.length
@@ -169,7 +169,7 @@ const continentLabels = new Intl.ListFormat(shared.htmlLocale, {
 				source="home_hero"
 				variant="feature"
 				cover={{ src: siteConfig?.freeEbookCover?.src || '/images/book/obalka-10-chyb.webp', alt: siteConfig?.freeEbookCover?.alt || freeEbookTitle }}
-				kicker={text.freeMaterial}
+				kicker=""
 				title={text.getFreeEbook(freeEbookTitle)}
 				text={freeEbookDescription}
 				buttonLabel={text.getFreeEbookButton}
@@ -183,11 +183,6 @@ const continentLabels = new Intl.ListFormat(shared.htmlLocale, {
 				<h2>{text.introHeading}</h2>
 				<p>{text.introBody}</p>
 			</div>
-			<ul class="home-proof-list">
-				<li><strong>{text.proof1Title}</strong><span>{text.proof1Text}</span></li>
-				<li><strong>{text.proof2Title}</strong><span>{text.proof2Text}</span></li>
-				<li><strong>{text.proof3Title}</strong><span>{text.proof3Text}</span></li>
-			</ul>
 		</div>
 	</section>
 
@@ -261,8 +256,9 @@ const continentLabels = new Intl.ListFormat(shared.htmlLocale, {
 					<p class="home-book-band-kicker">{bookText.wantMore}</p>
 					<h2>{paidBookTitle}</h2>
 					{paidBookDescription && <p>{paidBookDescription}</p>}
+					<p class="home-book-band-tagline">{translations[locale].shared.books.paidTagline}</p>
 				</div>
-				<a class="btn-accent" href={withLocalePath('/book/kompletni-pruvodce', locale)}>{translations[locale].components.bookCta.cta}</a>
+				<a class="btn-accent" href={withLocalePath('/book', locale)}>{translations[locale].components.bookCta.cta}</a>
 			</div>
 		</section>
 	)}

@@ -556,6 +556,11 @@ p {
   color: rgba(255, 255, 255, 0.86);
 }
 
+.home-book-band-copy .home-book-band-tagline {
+  margin-top: 0.85rem;
+  font-style: italic;
+}
+
 .home-book-band-kicker {
   margin-bottom: 0.35rem !important;
   color: #ffe4da !important;
@@ -576,41 +581,18 @@ p {
 }
 
 .home-intro-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.8fr);
-  gap: clamp(2rem, 5vw, 4rem);
   padding-block: clamp(2.25rem, 5vw, 3.75rem);
 }
 
-.home-proof-list {
-  display: grid;
-  gap: 0.85rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.home-intro-grid p {
+  max-width: 46rem;
 }
 
-.home-proof-list li,
 .content-path,
 .side-article {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--background);
-}
-
-.home-proof-list li {
-  padding: 1rem;
-}
-
-.home-proof-list strong,
-.home-proof-list span {
-  display: block;
-}
-
-.home-proof-list span {
-  margin-top: 0.2rem;
-  color: var(--foreground-secondary);
-  font-size: 0.95rem;
 }
 
 .featured-grid-section,
@@ -1398,7 +1380,6 @@ p {
   .about-hero-grid,
   .about-story-grid,
   .about-talks-grid,
-  .home-intro-grid,
   .featured-content-grid,
   .lead-capture,
   .content-paths-grid,

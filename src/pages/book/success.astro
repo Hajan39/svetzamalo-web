@@ -35,8 +35,8 @@ const isComgateReturn = paymentMethod === "comgate";
 const isComgatePaid =
 	isComgateReturn &&
 	(paymentStatus === "paid" || paidFlag === "1" || paidFlag === "true");
-const freeEbookTitle = getFreeEbookTitle(siteConfig);
-const paidBookTitle = getPaidBookTitle(siteConfig);
+const freeEbookTitle = getFreeEbookTitle(locale);
+const paidBookTitle = getPaidBookTitle(locale);
 const text = translations[locale].pages.bookSuccess;
 const ctaText = translations[locale].components.bookCta;
 

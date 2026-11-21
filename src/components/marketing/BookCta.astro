@@ -29,7 +29,7 @@ const bookText = translations[locale].pages.book;
 
 const paidLive = isPaidEbookEnabled(siteConfig);
 const freeLive = isFreeEbookEnabled(siteConfig);
-const bookTitle = getPaidBookTitle(siteConfig);
+const bookTitle = getPaidBookTitle(locale);
 const price = siteConfig?.bookPrice || siteConfig?.bookBankAmount;
 const cover = siteConfig?.bookCover;
 const bookHref = withLocalePath("/book/kompletni-pruvodce", locale);

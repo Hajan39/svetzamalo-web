@@ -144,7 +144,7 @@ const affiliateTracking = !/^\/(en\/)?(book|admin|ebook|privacy|terms|reklamace|
 		{showGuidePopup && (
 			<GuidePopup
 				coverSrc={siteConfig?.bookCover?.src || "/images/book/obalka-pruvodce.webp"}
-				coverAlt={siteConfig?.bookCover?.alt || getPaidBookTitle(siteConfig)}
+				coverAlt={siteConfig?.bookCover?.alt || getPaidBookTitle(locale)}
 			/>
 		)}
 		{isPurchaseConfirmation && (

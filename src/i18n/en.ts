@@ -68,6 +68,15 @@ const en = {
 		numberLocale: "en-US",
 		timeLocale: "en-US",
 		guideFallback: "Guide",
+		books: {
+			freeTitle: "The 10 Most Expensive Travel Mistakes",
+			freeDescription:
+				"We wrote down the ten mistakes that cost us the most money on the road. A short one-evening read, and we'll send it to you for free.",
+			paidTitle: "The Complete Travel Guide",
+			paidDescription:
+				"We've been travelling the world for ten years and made almost every mistake ourselves first. This book holds everything we learned along the way, so you have it easier than we did.",
+			paidTagline: "“The book we wish we'd had when we started travelling.”",
+		},
 		continents: {
 			europe: "Europe",
 			asia: "Asia",
@@ -170,13 +179,6 @@ const en = {
 				"Not sure where to go? Start with the country that tempts you.",
 			introBody:
 				"For every country you'll find what's worth seeing, when to go, and what budget to expect. All of it is free to read. And if you want the whole planning process in one place, from flights to insurance, that's what our book is for.",
-			proof1Title: "Where to save and where not to",
-			proof1Text: "Flights and accommodation are where you can save a lot. Insurance and safety are not. For every trip we tell you where that line runs.",
-			proof2Title: "A plan in one evening",
-			proof2Text:
-				"Transport, places to stay, food, and the best time to go. All in one place for each country, so you can plan in a single evening.",
-			proof3Title: "Tips in your inbox",
-			proof3Text: "We'll send you our ebook for free, and now and then a tip we got excited about ourselves.",
 			guidesKicker: "Before you go",
 			guidesHeading: "How to travel cheaply",
 			guidesIntro: "Flights, cards, insurance, and mobile data. You'll need these wherever you're headed.",
@@ -185,7 +187,6 @@ const en = {
 			allArticles: "All articles",
 			newArticle: "New article",
 			readGuide: "Read guide",
-			freeMaterial: "A gift for you",
 			getFreeEbook: (name: string) => `Our ebook “${name}” is free`,
 			getFreeEbookButton: "Send it to me",
 			sendFreeEbookTitle: (name: string) => `Don't have our ebook “${name}” yet?`,

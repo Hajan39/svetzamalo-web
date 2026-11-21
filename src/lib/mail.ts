@@ -2,6 +2,7 @@
 // failure instead of throwing, so a mail outage never loses a paid order --
 // the order is already in Postgres and /admin can resend the link.
 import { Resend } from "resend";
+import { getFreeEbookTitle, getPaidBookTitle } from "./bookConfig";
 import { SHOP } from "./shopConfig";
 
 const RESEND_API_KEY = import.meta.env.RESEND_API_KEY || "";
@@ -69,12 +70,12 @@ export async function sendFreeEbookEmail(to: string) {
 		"Tvoje knížka od Světa za málo",
 		layout(
 			"Posíláme slíbenou knížku",
-			`<p style="margin:0 0 12px;">Díky za zájem! Posíláme ti knížku <strong>${SHOP.freeEbookTitle}</strong>.</p>
+			`<p style="margin:0 0 12px;">Díky za zájem! Posíláme ti knížku <strong>${getFreeEbookTitle()}</strong>.</p>
 			 <p style="margin:0;">Najdeš v ní deset chyb, které nás na cestách přišly nejdráž: u letenek, ubytování, dopravy, jídla i směny peněz. A u každé radu, jak se jí vyhnout.</p>
 			 ${button(url, "Stáhnout knížku (PDF)")}
 			 <p style="margin:0;font-size:13px;color:#5a6b7b;">Odkaz nevyprší, knížku si můžeš stáhnout kdykoli.</p>`,
 		),
-		`Díky za zájem! Posíláme ti knížku ${SHOP.freeEbookTitle}.\n\nStáhnout: ${url}\n\n${SHOP.sellerName}, IČO ${SHOP.sellerIco}\n${SHOP.siteUrl}`,
+		`Díky za zájem! Posíláme ti knížku ${getFreeEbookTitle()}.\n\nStáhnout: ${url}\n\n${SHOP.sellerName}, IČO ${SHOP.sellerIco}\n${SHOP.siteUrl}`,
 	);
 }
 
@@ -85,12 +86,12 @@ export async function sendSampleChapterEmail(to: string) {
 		"Ukázková kapitola: Peníze a platební karty",
 		layout(
 			"Tady je ukázka z průvodce",
-			`<p style="margin:0 0 12px;">Posíláme kapitolu <strong>Peníze a platební karty</strong> z knihy <strong>${SHOP.paidBookTitle}</strong> a k ní obsah všech 22 kapitol.</p>
+			`<p style="margin:0 0 12px;">Posíláme kapitolu <strong>Peníze a platební karty</strong> z knihy <strong>${getPaidBookTitle()}</strong> a k ní obsah všech 22 kapitol.</p>
 			 <p style="margin:0;">Stejně je psaná celá kniha: konkrétní postupy, žádné obecné rady.</p>
 			 ${button(url, "Stáhnout ukázku (PDF)")}
 			 <p style="margin:0;font-size:13px;color:#5a6b7b;">Celý průvodce: <a href="${SHOP.siteUrl}/book/kompletni-pruvodce" style="color:#0f6cbd;">svetzamalo.cz/book/kompletni-pruvodce</a></p>`,
 		),
-		`Ukázková kapitola z knihy ${SHOP.paidBookTitle}: Peníze a platební karty\n\nStáhnout: ${url}\n\nCelý průvodce: ${SHOP.siteUrl}/book/kompletni-pruvodce\n\n${SHOP.sellerName}, IČO ${SHOP.sellerIco}`,
+		`Ukázková kapitola z knihy ${getPaidBookTitle()}: Peníze a platební karty\n\nStáhnout: ${url}\n\nCelý průvodce: ${SHOP.siteUrl}/book/kompletni-pruvodce\n\n${SHOP.sellerName}, IČO ${SHOP.sellerIco}`,
 	);
 }
 
@@ -118,15 +119,15 @@ export async function sendBankInstructionsEmail(order: {
 
 	return send(
 		order.email,
-		`Objednávka ${SHOP.paidBookTitle}: platební údaje`,
+		`Objednávka ${getPaidBookTitle()}: platební údaje`,
 		layout(
 			"Máme tvou objednávku",
-			`<p style="margin:0 0 14px;">Díky za objednávku <strong>${SHOP.paidBookTitle}</strong>. Zbývá jen zaplatit převodem:</p>
+			`<p style="margin:0 0 14px;">Díky za objednávku <strong>${getPaidBookTitle()}</strong>. Zbývá jen zaplatit převodem:</p>
 			 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="font-size:16px;margin:0 0 16px;">${table}</table>
 			 <p style="margin:0;">Jakmile platba dorazí, pošleme ti e-mail s odkazem ke stažení. Obvykle do jednoho pracovního dne.</p>
 			 <p style="margin:14px 0 0;font-size:13px;color:#5a6b7b;">Nezapomeň prosím uvést variabilní symbol, ať platbu poznáme.</p>`,
 		),
-		`Objednávka ${SHOP.paidBookTitle}\n\nČástka: ${amount} ${order.currency}\nVariabilní symbol: ${order.variable_symbol}\n${SHOP.bankAccount ? `Účet: ${SHOP.bankAccountDisplay}\n` : ""}${SHOP.bankIban ? `IBAN: ${SHOP.bankIban}\n` : ""}\nPo přijetí platby ti pošleme odkaz ke stažení.\n\n${SHOP.sellerName}, IČO ${SHOP.sellerIco}`,
+		`Objednávka ${getPaidBookTitle()}\n\nČástka: ${amount} ${order.currency}\nVariabilní symbol: ${order.variable_symbol}\n${SHOP.bankAccount ? `Účet: ${SHOP.bankAccountDisplay}\n` : ""}${SHOP.bankIban ? `IBAN: ${SHOP.bankIban}\n` : ""}\nPo přijetí platby ti pošleme odkaz ke stažení.\n\n${SHOP.sellerName}, IČO ${SHOP.sellerIco}`,
 	);
 }
 
@@ -134,14 +135,14 @@ export async function sendPaidBookEmail(to: string, token: string) {
 	const url = `${SHOP.siteUrl}/api/ebook/download?token=${encodeURIComponent(token)}`;
 	return send(
 		to,
-		`${SHOP.paidBookTitle}: odkaz ke stažení`,
+		`${getPaidBookTitle()}: odkaz ke stažení`,
 		layout(
 			"Platba dorazila, děkujeme!",
-			`<p style="margin:0 0 12px;">Tady je <strong>${SHOP.paidBookTitle}</strong> ke stažení.</p>
+			`<p style="margin:0 0 12px;">Tady je <strong>${getPaidBookTitle()}</strong> ke stažení.</p>
 			 ${button(url, "Stáhnout knihu")}
 			 <p style="margin:0;font-size:13px;color:#5a6b7b;">Odkaz je jen pro tebe. Knihu si ulož, ať ji máš po ruce i bez internetu.</p>`,
 		),
-		`Platba dorazila, děkujeme! ${SHOP.paidBookTitle} ke stažení:\n${url}\n\n${SHOP.sellerName}, IČO ${SHOP.sellerIco}`,
+		`Platba dorazila, děkujeme! ${getPaidBookTitle()} ke stažení:\n${url}\n\n${SHOP.sellerName}, IČO ${SHOP.sellerIco}`,
 	);
 }
 

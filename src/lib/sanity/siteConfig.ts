@@ -1,5 +1,6 @@
 import type { ImageAsset, SiteConfig, SupportedLocale } from "@/types";
 import { stegaClean } from "@sanity/client/stega";
+import { getFreeEbookTitle, getPaidBookTitle } from "@/lib/bookConfig";
 import { loadQuery } from "./loadQuery";
 
 interface SanityImage {
@@ -30,13 +31,9 @@ const siteConfigProjection = `
   enableAnalytics,
   enableAds,
   freeEbookAvailable,
-  freeEbookTitle,
-  freeEbookDescription,
   freeEbookCover{${imageProjection}},
   ebookPdfUrl,
   bookAvailable,
-  bookTitle,
-  bookDescription,
   bookCover{${imageProjection}},
   bookPrice,
   bookBuyUrl,
@@ -83,8 +80,8 @@ function normalizeMedia(
 }
 
 function transformSiteConfig(config: SanitySiteConfig): SiteConfig {
-	const bookTitle = cleanString(config.bookTitle);
-	const freeEbookTitle = cleanString(config.freeEbookTitle);
+	const bookTitle = getPaidBookTitle();
+	const freeEbookTitle = getFreeEbookTitle();
 
 	return {
 		siteName: cleanString(config.siteName),
@@ -94,14 +91,10 @@ function transformSiteConfig(config: SanitySiteConfig): SiteConfig {
 		enableAds: config.enableAds,
 
 		freeEbookAvailable: config.freeEbookAvailable,
-		freeEbookTitle,
-		freeEbookDescription: cleanString(config.freeEbookDescription),
 		freeEbookCover: normalizeMedia(config.freeEbookCover, freeEbookTitle),
 		ebookPdfUrl: cleanString(config.ebookPdfUrl),
 
 		bookAvailable: config.bookAvailable,
-		bookTitle,
-		bookDescription: cleanString(config.bookDescription),
 		bookCover: normalizeMedia(config.bookCover, bookTitle),
 		bookPrice: cleanString(config.bookPrice),
 		bookBuyUrl: cleanString(config.bookBuyUrl),

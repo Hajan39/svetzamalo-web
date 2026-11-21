@@ -75,8 +75,6 @@ export interface SiteConfig {
 	siteDescription?: string;
 	siteEmail?: string;
 	bookAvailable?: boolean;
-	bookTitle?: string;
-	bookDescription?: string;
 	bookCover?: ImageAsset;
 	bookBuyUrl?: string;
 	paidEbookPdfUrl?: string;
@@ -84,8 +82,6 @@ export interface SiteConfig {
 	bookPrice?: string;
 	ebookPdfUrl?: string;
 	freeEbookAvailable?: boolean;
-	freeEbookTitle?: string;
-	freeEbookDescription?: string;
 	freeEbookCover?: ImageAsset;
 	bookBankTransferEnabled?: boolean;
 	bookBankAccountName?: string;

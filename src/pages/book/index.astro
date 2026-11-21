@@ -21,10 +21,10 @@ if (locale === "en" && !siteConfig) {
 }
 const price = siteConfig?.bookPrice || siteConfig?.bookBankAmount || "490 Kč";
 const freeEbookAvailable = isFreeEbookEnabled(siteConfig);
-const freeEbookTitle = getFreeEbookTitle(siteConfig);
-const freeEbookDescription = getFreeEbookDescription(siteConfig);
-const paidBookTitle = getPaidBookTitle(siteConfig);
-const paidBookDescription = getPaidBookDescription(siteConfig);
+const freeEbookTitle = getFreeEbookTitle(locale);
+const freeEbookDescription = getFreeEbookDescription(locale);
+const paidBookTitle = getPaidBookTitle(locale);
+const paidBookDescription = getPaidBookDescription(locale);
 const text = translations[locale].pages.book;
 
 const bookPageTitle = `${freeEbookTitle} ${text.titleJoin} ${paidBookTitle} | ${translations[locale].shared.brand}`;
