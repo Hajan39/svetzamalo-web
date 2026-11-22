@@ -48,15 +48,15 @@ export const LEAD_SEQUENCE: SequenceStep[] = [
 		html: () =>
 			p("Web Svět za málo píšeme s Katkou od roku 2020. Cestovat jsme začali jako studenti skoro bez peněz. Za deset let z toho bylo 46 zemí a skoro dva roky v Austrálii a na Novém Zélandu. Z každé cesty jsme si přivezli seznam věcí, které příště uděláme levněji a líp. A ten seznam se pořád opakoval: doklady na poslední chvíli, letenka koupená ve špatný týden, pojištění vybrané podle ceny, a ne podle toho, co kryje.") +
 			p("Články na webu jsou vždycky o jedné zemi nebo jednom tématu. Průvodce je celý ten seznam pohromadě a v pořadí, v jakém cestu opravdu plánuješ: kam, kdy, za kolik, s jakými doklady, pojištěním a kartou. A co dělat, když se něco pokazí.") +
-			p(`Má 235 stran a 22 kapitol a po zaplacení ti přijde e-mailem v PDF. ${link(bookUrl, "Podívej se, co všechno v něm je →")} Nebo si nejdřív ${link(`${SHOP.siteUrl}/downloads/ukazka-kompletni-cestovatelsky-pruvodce.pdf`, "stáhni ukázkovou kapitolu o penězích")}.`) +
+			p(`Má 235 stran a 22 kapitol a po zaplacení ti přijde e-mailem v PDF. ${link(bookUrl, "Podívej se, co všechno v něm je →")}`) +
 			p(`O cestování taky přednášíme ve školách a knihovnách. Témata najdeš na stránce ${link(`${SHOP.siteUrl}/about`, "O nás")}.`),
 		text: () =>
-			`Z každé cesty jsme si přivezli seznam chyb\n\nWeb Svět za málo píšeme s Katkou od roku 2020. Za deset let jsme projeli 46 zemí a skoro dva roky žili v Austrálii a na Novém Zélandu. Průvodce je seznam všeho, co příště uděláme levněji a líp, v pořadí, v jakém cestu opravdu plánuješ.\n\n235 stran v PDF, po zaplacení přijde e-mailem: ${bookUrl}\nUkázková kapitola zdarma: ${SHOP.siteUrl}/downloads/ukazka-kompletni-cestovatelsky-pruvodce.pdf`,
+			`Z každé cesty jsme si přivezli seznam chyb\n\nWeb Svět za málo píšeme s Katkou od roku 2020. Za deset let jsme projeli 46 zemí a skoro dva roky žili v Austrálii a na Novém Zélandu. Průvodce je seznam všeho, co příště uděláme levněji a líp, v pořadí, v jakém cestu opravdu plánuješ.\n\n235 stran v PDF, po zaplacení přijde e-mailem: ${bookUrl}`,
 	},
 	{
 		daysAfterPrevious: 3,
-		subject: "Co v průvodci najdeš a jak si ho vyzkoušet zdarma",
-		heading: "Celý postup za 490 Kč. A jedna kapitola zdarma, než se rozhodneš",
+		subject: "Co v průvodci najdeš",
+		heading: "Celý postup za 490 Kč",
 		html: () =>
 			p("Ve zkratce, co v průvodci najdeš:") +
 			`<ul style="margin:0 0 12px;padding-left:20px;">
@@ -67,10 +67,10 @@ export const LEAD_SEQUENCE: SequenceStep[] = [
 <li>Balení, mobilní tarif, eSIM a offline aplikace</li>
 <li>Pro pokročilé: luxusní destinace za rozumné peníze a práce na cestách</li>
 </ul>` +
-			p(`Nechceš kupovat zajíce v pytli? ${link(`${SHOP.siteUrl}/downloads/ukazka-kompletni-cestovatelsky-pruvodce.pdf`, "Stáhni si zdarma celou kapitolu o penězích")}. Stejně podrobně je psaná celá kniha.`) +
+			p(`Celý obsah knihy si můžeš prohlédnout na ${link(bookUrl, "stránce průvodce")}.`) +
 			p(`${link(bookUrl, "Koupit průvodce za 490 Kč →")} Zaplatíš kartou nebo převodem a PDF ti přijde e-mailem.`),
 		text: () =>
-			`Celý postup za 490 Kč\n\nPlánování, doklady, zdraví a pojištění, letenky, peníze, ubytování, balení a aplikace i cestování pro pokročilé.\n\nUkázková kapitola zdarma: ${SHOP.siteUrl}/downloads/ukazka-kompletni-cestovatelsky-pruvodce.pdf\n\nKoupit: ${bookUrl}`,
+			`Celý postup za 490 Kč\n\nPlánování, doklady, zdraví a pojištění, letenky, peníze, ubytování, balení a aplikace i cestování pro pokročilé.\n\nKoupit: ${bookUrl}`,
 	},
 	{
 		daysAfterPrevious: 6,
@@ -99,7 +99,7 @@ export function daysUntilFollowing(stepIndex: number): number | null {
 export function unsubscribeFooter(lead: SequenceLead) {
 	const url = unsubscribeUrl(lead);
 	return {
-		html: `<p style="margin:16px 0 0;font-size:12px;color:#5a6b7b;">Tyhle e-maily ti chodí, protože jsme ti z webu Svět za málo posílali knížku nebo ukázku zdarma. <a href="${url}" style="color:#5a6b7b;">Odhlásit se</a> můžeš jedním klikem.</p>`,
+		html: `<p style="margin:16px 0 0;font-size:12px;color:#5a6b7b;">Tyhle e-maily ti chodí, protože jsme ti z webu Svět za málo posílali knížku zdarma. <a href="${url}" style="color:#5a6b7b;">Odhlásit se</a> můžeš jedním klikem.</p>`,
 		text: `\n\nOdhlásit se: ${url}`,
 		url,
 	};
