@@ -99,7 +99,7 @@ const cs = {
 		},
 		authorBox: {
 			kicker: "Kdo to psal",
-			alt: "Jan a Kateřina Hančovi",
+			alt: "Honza a Katka Hančovi",
 			body: "Za deset let jsme spolu projeli 46 zemí a dva roky žili v Austrálii a na Novém Zélandu. Píšeme jen o místech, kde jsme sami byli, a o tom, co bychom před odjezdem chtěli vědět my.",
 			link: "Víc o nás a o přednáškách",
 		},
@@ -466,11 +466,11 @@ const cs = {
 		about: {
 			title: "O nás | Svět za málo",
 			description:
-				"Jsme Jan a Kateřina. Za deset let jsme projeli 46 zemí a na webu Svět za málo ukazujeme, že cestovat se dá i s malým rozpočtem.",
+				"Jsme Honza a Katka. Za deset let jsme projeli 46 zemí a na webu Svět za málo ukazujeme, že cestovat se dá i s malým rozpočtem.",
 			who: "Kdo jsme",
 			heroHeading: "Svět není jen pro ty, kdo mají našetřeno",
 			heroBody:
-				"Jsme Jan a Kateřina. Cestovat jsme začali jako studenti s prázdnou kapsou. Za deset let z toho bylo 46 zemí a dva roky života v Austrálii a na Novém Zélandu. Co jsme se cestou naučili, najdeš na tomhle webu.",
+				"Jsme Honza a Katka. Cestovat jsme začali jako studenti s prázdnou kapsou. Za deset let z toho bylo 46 zemí a dva roky života v Austrálii a na Novém Zélandu. Co jsme se cestou naučili, najdeš na tomhle webu.",
 			browseDestinations: "Procházet destinace",
 			writeUs: "Napsat nám",
 			quickFacts: "Web v číslech",

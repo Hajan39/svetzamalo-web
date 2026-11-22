@@ -26,6 +26,12 @@ const freeEbookAvailable = isFreeEbookEnabled(siteConfig);
 const text = translations[locale].pages.book;
 const about = translations[locale].pages.about;
 
+// Pages shown in "Takhle to vypadá uvnitř": the whole table of contents, then two sample spreads.
+const bookPages = [
+	...[1, 2, 3, 4, 5].map((n) => ({ src: `/images/book/obsah-${n}.jpg`, alt: `Obsah knihy, strana ${n} z 5`, caption: `Obsah ${n}/5` })),
+	{ src: "/images/book/strana-letenky.jpg", alt: "Strana z kapitoly o letenkách: kdy hledat a skryté triky", caption: "Letenky: skryté triky" },
+	{ src: "/images/book/strana-pojisteni.jpg", alt: "Strana z kapitoly o cestovním pojištění: na jaké aktivity se pojistit a kdy pojištění sjednat", caption: "Pojištění: na co si dát pozor" },
+];
 const displayPrice = price || `${SHOP.priceCzk} Kč`;
 const coverSrc = siteConfig?.bookCover?.src || "/images/book/obalka-pruvodce.webp";
 const coverAlt = siteConfig?.bookCover?.alt || paidBookTitle;
@@ -238,20 +244,19 @@ const jsonLd = {
 	<section>
 		<div class="container-narrow sales-story">
 			<h2>Všechno jsme se naučili na vlastních chybách</h2>
-			<p>Na první cesty jsme vyráželi jako chudí vysokoškoláci. Chtěli jsme vidět a zažít co nejvíc, a tak jsme hledali, jak to zvládnout s co nejmenšími penězi. Od té doby uběhlo deset let.</p>
-			<p>Nebylo to vždycky růžové. Mnohokrát jsme se spálili a nachytali, okradli nás, podvedli nás a dokonce jsme skončili i v nemocnici. Pořád jsme se učili ze svých chyb.</p>
-			<p>Z toho všeho je tahle kniha. Ušetří ti spoustu hledání, pokusů a omylů a pomůže ti vyhnout se zbytečným problémům a drahým nedorozuměním. Nejde v ní o to cestovat co nejlevněji za každou cenu. Ukazujeme, kde má smysl ušetřit a kde se naopak vyplatí připlatit si za zážitek. Jak píšeme na konci knihy: šetři s rozumem a utrácej srdcem.</p>
+			<p>Na první cesty jsme vyráželi jako chudí vysokoškoláci. Chtěli jsme vidět a zažít co nejvíc, a tak jsme hledali možnosti, jak to zvládnout s co nejnižším rozpočtem. Snažili jsme se na cestách vydržet co nejdéle, a tak bylo třeba cestovat co nejefektivněji. Od té doby uběhlo už deset let a naše cestování se celou dobu zdokonalovalo.</p>
+			<p>Nebylo to vždycky růžové. Mnohokrát jsme se spálili a nachytali, okradli nás, podvedli nás, a dokonce jsme skončili i několikrát v nemocnici. Pořád jsme se učili ze svých chyb.</p>
 		</div>
 	</section>
 
 	<section class="sales-band">
 		<div class="container-wide sales-block sales-author">
-			<img class="sales-author-photo" src="/images/book/autori.jpg" alt="Jan a Kateřina Hančovi před Uluru v Austrálii" width="1473" height="1106" loading="lazy" decoding="async" />
+			<img class="sales-author-photo" src="/images/book/autori.jpg" alt="Honza a Katka Hančovi před Uluru v Austrálii" width="1473" height="1106" loading="lazy" decoding="async" />
 			<div>
-				<h2>Ahoj, jsme Jan a Kateřina</h2>
+				<h2>Ahoj, jsme Honza a Katka</h2>
 				<p>Za deset let jsme procestovali 46 zemí v Evropě, Asii, Africe a v Severní, Střední i Jižní Americe, poznali tropické ostrovy v Pacifiku a skoro dva roky jsme žili v Austrálii a na Novém Zélandu. Víc než velká města nás táhne příroda, víc než luxus divočina a radši jednu zemi zažijeme pořádně, než abychom rychle projeli několik dalších.</p>
-				<p>Od roku 2020 píšeme Svět za málo a o cestování povídáme na školách, v knihovnách a v cestovatelských klubech. Zatím to bylo {about.pastEvents.length} besed.</p>
-				<a href={withLocalePath('/about', locale)} class="text-link">Víc o nás a o přednáškách</a>
+				<p>Od roku 2020 píšeme Svět za málo a o cestování moc rádi povídáme lidem na cestovatelských besedách.</p>
+				<a href={withLocalePath('/about', locale)} class="text-link">Víc o nás a o besedách</a>
 			</div>
 		</div>
 	</section>
@@ -261,7 +266,7 @@ const jsonLd = {
 			<BookMockup src={coverSrc} alt={coverAlt} width="5rem" />
 			<div class="sales-cta-card-copy">
 				<strong>Celá kniha za {displayPrice}</strong>
-				<span>235 stran v PDF. Odkaz ke stažení ti pošleme e-mailem, při platbě kartou hned.</span>
+				<span>235 stran nabitých cestovatelskými tipy</span>
 			</div>
 			<a class="btn-accent" href="#objednat">{text.buyGuide}</a>
 		</div>
@@ -271,13 +276,16 @@ const jsonLd = {
 		<div class="section-heading-row">
 			<div>
 				<h2>Takhle to vypadá uvnitř</h2>
-				<p>Žádné obecné rady. Konkrétní postupy, seznamy a tipy, které jsme si vyzkoušeli.</p>
+				<p>Žádné obecné rady. Konkrétní postupy, seznamy a tipy, které jsme si vyzkoušeli. Kliknutím stránku zvětšíš.</p>
 			</div>
 		</div>
 		<div class="sales-pages">
-			<figure><img src="/images/book/strana-obsah.jpg" alt="Strana s obsahem knihy" width="910" height="1287" loading="lazy" decoding="async" /><figcaption>Obsah</figcaption></figure>
-			<figure><img src="/images/book/strana-letenky.jpg" alt="Strana z kapitoly o letenkách: kdy hledat a skryté triky" width="910" height="1287" loading="lazy" decoding="async" /><figcaption>Letenky: kdy hledat a skryté triky</figcaption></figure>
-			<figure><img src="/images/book/strana-aplikace.jpg" alt="Strana s top 10 offline aplikacemi" width="910" height="1287" loading="lazy" decoding="async" /><figcaption>Top 10 offline aplikací</figcaption></figure>
+			{bookPages.map((page) => (
+				<figure>
+					<a href={page.src} target="_blank" rel="noopener"><img src={page.src} alt={page.alt} width="910" height="1287" loading="lazy" decoding="async" /></a>
+					<figcaption>{page.caption}</figcaption>
+				</figure>
+			))}
 		</div>
 	</section>
 
@@ -574,8 +582,8 @@ const jsonLd = {
 
 	.sales-pages {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 1.25rem;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+		gap: 1rem;
 	}
 
 	.sales-pages figure { margin: 0; }
@@ -622,10 +630,24 @@ const jsonLd = {
 		.book-guide-free-note { padding-bottom: 4rem; }
 		.sales-author,
 		.sales-author.sales-solution { grid-template-columns: 1fr; }
-		.sales-pages { grid-template-columns: 1fr; }
 		.sales-cta-card { grid-template-columns: auto minmax(0, 1fr); }
 		.sales-cta-card .btn-accent { grid-column: 1 / -1; width: 100%; }
 		.sales-hero-actions .btn-accent { width: 100%; }
+
+		/* Phones: swipe through the pages one by one, large enough to read. */
+		.sales-pages {
+			grid-template-columns: none;
+			grid-auto-flow: column;
+			grid-auto-columns: 80%;
+			margin-inline: -1rem;
+			padding: 0 1rem 0.5rem;
+			overflow-x: auto;
+			overscroll-behavior-x: contain;
+			scroll-snap-type: x mandatory;
+			scroll-padding-inline: 1rem;
+		}
+
+		.sales-pages figure { scroll-snap-align: start; }
 	}
 
 	.sales-outcomes {

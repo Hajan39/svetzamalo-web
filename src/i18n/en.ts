@@ -99,7 +99,7 @@ const en = {
 		},
 		authorBox: {
 			kicker: "Who wrote this",
-			alt: "Jan and Kateřina Hančovi",
+			alt: "Honza and Katka Hančovi",
 			body: "In ten years we've traveled 46 countries together and spent two years living in Australia and New Zealand. We only write about places we've been to ourselves, and about what we wish we had known before leaving.",
 			link: "More about us and our talks",
 		},
@@ -465,11 +465,11 @@ const en = {
 		about: {
 			title: "About us | Svet za malo",
 			description:
-				"We're Jan and Kateřina. We've traveled 46 countries in ten years, and on Svet za malo we show that you can travel on a small budget too.",
+				"We're Honza and Katka. We've traveled 46 countries in ten years, and on Svet za malo we show that you can travel on a small budget too.",
 			who: "Who we are",
 			heroHeading: "The world isn't only for people with savings",
 			heroBody:
-				"We're Jan and Kateřina. We started traveling as students with empty pockets. Ten years later that adds up to 46 countries and two years of living in Australia and New Zealand. What we learned along the way is on this website.",
+				"We're Honza and Katka. We started traveling as students with empty pockets. Ten years later that adds up to 46 countries and two years of living in Australia and New Zealand. What we learned along the way is on this website.",
 			browseDestinations: "Browse destinations",
 			writeUs: "Contact us",
 			quickFacts: "The site in numbers",
