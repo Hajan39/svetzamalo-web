@@ -38,11 +38,10 @@ export const SHOP = {
 
 	sellerName: env("SELLER_NAME", "Jan Hanč"),
 	sellerIco: env("SELLER_ICO", "06328229"),
-	sellerPhone: env("SELLER_PHONE", "+420 734 839 007"),
 	/** Public profiles; empty string hides the link. */
 	social: {
 		instagram: env("SOCIAL_INSTAGRAM", "https://www.instagram.com/svetzamalo/"),
-		facebook: env("SOCIAL_FACEBOOK"),
+		facebook: env("SOCIAL_FACEBOOK", "https://www.facebook.com/JanKatkaTraveling"),
 		youtube: env("SOCIAL_YOUTUBE"),
 	},
 	contactEmail: env("CONTACT_EMAIL", "info@svetzamalo.cz"),

@@ -34,7 +34,6 @@ const en = {
 			"Ten years of traveling the world on a small budget. Happy to show you how.",
 		"footer.explore": "Explore",
 		"footer.follow": "Follow us",
-		"footer.rss": "RSS articles",
 		"footer.tipsToEmail": "Travel tips to your inbox",
 		"footer.emailPlaceholder": "Your email",
 		"footer.subscribe": "Subscribe",
@@ -459,20 +458,39 @@ const en = {
 		about: {
 			title: "About us | Svet za malo",
 			description:
-				"We're Honza and Katka. We've traveled 46 countries in ten years, and on Svet za malo we show that you can travel on a small budget too.",
-			who: "Who we are",
-			heroHeading: "The world isn't only for people with savings",
+				"We're Honza and Katka. We've spent ten years travelling the world on a small budget, visited 46 countries and write down what we learned on Svet za malo.",
+			heroHeading: "Hi, we're Honza and Katka",
 			heroBody:
-				"We're Honza and Katka. We started traveling as students with empty pockets. Ten years later that adds up to 46 countries and two years of living in Australia and New Zealand. What we learned along the way is on this website.",
-			browseDestinations: "Browse destinations",
-			writeUs: "Contact us",
-			quickFacts: "The site in numbers",
-			approach: "How we write",
-			approachHeading: "We write what we were looking for before our own trips",
-			approachP1:
+				"A Czech couple for whom travel became a passion. For ten years we've been travelling the world on a small budget, and on this website we write down what we've learned.",
+			heroMap: "Where we've been",
+			heroBooks: "Our books",
+			statsLabel: "Our travels in numbers",
+			statArticles: "articles on the site",
+			statGuides: "country guides",
+			statTalks: "travel talks",
+			storyHeading: "Who we are",
+			storyParagraphs: [
+				"We set off on our first trips as broke university students. We wanted to see and experience as much as possible, so we looked for ways to do it on as little money as we could.",
+				"Ten years have passed since then. We've travelled 46 countries in Europe, Asia, Africa and North, Central and South America, seen tropical islands in the Pacific and lived in Australia and New Zealand for almost two years.",
+				"We prefer nature to big cities and wilderness to luxury. And we'd rather experience one country properly than rush through several others.",
+				"It wasn't always rosy. We got burned, tricked, robbed and scammed, and we even ended up in hospital. We learned from all of it, and that's what we write about here.",
+			],
+			storyPhotoAlt: "Honza and Katka in front of Uluru, Australia",
+			mapHeading: "Where we've been",
+			mapIntro:
+				"Countries we've visited are blue. Dots mark small states and islands that would otherwise be invisible on the map.",
+			mapAlt: "World map with the countries we have visited",
+			webHeading: "What we write on the site",
+			webP1:
 				"The internet is full of beautiful photos. We add what the photos don't show: when to go, where to sleep, how to get around, what you can skip, and what is worth paying extra for.",
-			approachP2:
+			webP2:
 				"For every country you'll find articles, itineraries, and budgets in one place, so you don't have to piece a trip together from ten different websites.",
+			browseDestinations: "Browse destinations",
+			readArticles: "Read articles",
+			booksHeading: "Our books",
+			booksIntro: "Everything we learned on the road we also wrote down in books. One of them is free.",
+			freeBookCta: "Download for free",
+			paidBookCta: "See the guide",
 			talks: "Talks",
 			talksHeading: "We also talk about travel in person",
 			talksBody:
@@ -481,11 +499,8 @@ const en = {
 			requestTalkSubject: "Talk request - Svet za malo",
 			topicsWeCanCover: "Topics we can prepare",
 			whereSeen: "Where we've given talks",
-			eventsHeading: "Past and upcoming events",
+			eventsHeading: "Past talks",
 			collab: "Arrange collaboration",
-			upcoming: "What we are preparing",
-			upcomingNote:
-				"Dates will be refined over time. For schools, libraries, or travel events, we can prepare a tailored topic.",
 			contact: "Contact",
 			contactHeading: "Have a tip, question, or collaboration idea?",
 			contactBody:
@@ -505,18 +520,9 @@ const en = {
 				},
 			],
 			stats: [
-				{
-					value: "2020",
-					label: "the year we started the site",
-				},
-				{
-					value: "300+",
-					label: "articles, itineraries, and tips",
-				},
-				{
-					value: "27+",
-					label: "countries and destinations with a guide",
-				},
+				{ value: "10", label: "years on the road" },
+				{ value: "46", label: "countries visited" },
+				{ value: "6", label: "continents" },
 			],
 			talksList: [
 				"For schools, libraries, associations, and travel clubs",
@@ -533,6 +539,11 @@ const en = {
 				"Peru",
 			],
 			pastEvents: [
+				{
+					date: "20. 11. 2026",
+					title: "Peru",
+					place: "Dolní Habartice",
+				},
 				{
 					date: "24. 3. 2025",
 					title: "New Zealand and van life",
@@ -580,16 +591,6 @@ const en = {
 					title: "Vietnam with Kata and Honza",
 					place: "Dolní Habartice",
 					url: "https://www.facebook.com/events/433382267544839/",
-				},
-			],
-			upcomingTalks: [
-				{
-					title: "Mexico practical and budget-friendly",
-					meta: "autumn 2026, Prague and Brno",
-				},
-				{
-					title: "Mexico: food, transport, safety, and budget",
-					meta: "winter 2026/2027, North Bohemia",
 				},
 			],
 		},

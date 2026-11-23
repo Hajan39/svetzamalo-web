@@ -31,10 +31,9 @@ const cs = {
 		"footer.dodaciPodminky": "Dodání a platba",
 		"footer.paymentProvider": "Platby kartou: ComGate Payments, a.s.",
 		"footer.tagline":
-			"Deset let jezdíme po světě s malým rozpočtem. A rádi poradíme, jak na to.",
+			"Více než deset let jezdíme po světě s malým rozpočtem. A rádi ti poradíme, jak na to.",
 		"footer.explore": "Kam dál",
 		"footer.follow": "Sleduj nás",
-		"footer.rss": "RSS články",
 		"footer.tipsToEmail": "Tipy na cesty e-mailem",
 		"footer.emailPlaceholder": "Tvůj e-mail",
 		"footer.subscribe": "Odebírat",
@@ -460,20 +459,39 @@ const cs = {
 		about: {
 			title: "O nás | Svět za málo",
 			description:
-				"Jsme Honza a Katka. Za deset let jsme projeli 46 zemí a na webu Svět za málo ukazujeme, že cestovat se dá i s malým rozpočtem.",
-			who: "Kdo jsme",
-			heroHeading: "Svět není jen pro ty, kdo mají našetřeno",
+				"Jsme Honza a Katka. Deset let cestujeme po světě s malým rozpočtem, procestovali jsme 46 zemí a na webu Svět za málo sepisujeme, co jsme se naučili.",
+			heroHeading: "Ahoj, jsme Honza a Katka",
 			heroBody:
-				"Jsme Honza a Katka. Cestovat jsme začali jako studenti s prázdnou kapsou. Za deset let z toho bylo 46 zemí a dva roky života v Austrálii a na Novém Zélandu. Co jsme se cestou naučili, najdeš na tomhle webu.",
-			browseDestinations: "Procházet destinace",
-			writeUs: "Napsat nám",
-			quickFacts: "Web v číslech",
-			approach: "Jak píšeme",
-			approachHeading: "Píšeme to, co jsme sami před cestou hledali",
-			approachP1:
+				"Český pár, pro který se cestování stalo vášní. Deset let jezdíme po světě s malým rozpočtem a na tomhle webu sepisujeme, co jsme se při tom naučili.",
+			heroMap: "Kde všude jsme byli",
+			heroBooks: "Naše knihy",
+			statsLabel: "Naše cesty v číslech",
+			statArticles: "článků na webu",
+			statGuides: "průvodců zeměmi",
+			statTalks: "besed o cestování",
+			storyHeading: "Kdo jsme",
+			storyParagraphs: [
+				"Na první cesty jsme vyráželi jako chudí vysokoškoláci. Chtěli jsme vidět a zažít co nejvíc, a tak jsme hledali, jak to zvládnout s co nejmenšími penězi.",
+				"Od té doby uběhlo deset let. Procestovali jsme 46 zemí v Evropě, Asii, Africe a v Severní, Střední i Jižní Americe, poznali tropické ostrovy v Pacifiku a skoro dva roky jsme žili v Austrálii a na Novém Zélandu.",
+				"Víc než velká města nás táhne příroda, víc než luxus divočina. A radši jednu zemi zažijeme pořádně, než abychom rychle projeli několik dalších.",
+				"Nebylo to vždycky růžové. Spálili jsme se, nachytali, okradli nás, podvedli a dokonce jsme skončili i v nemocnici. Ze všeho jsme se učili a právě o tom tady píšeme.",
+			],
+			storyPhotoAlt: "Honza a Katka před Uluru v Austrálii",
+			mapHeading: "Kde všude jsme byli",
+			mapIntro:
+				"Modře jsou země, kde jsme byli. Tečky označují malé státy a ostrovy, které by na mapě jinak nebyly vidět.",
+			mapAlt: "Mapa světa se zeměmi, které jsme procestovali",
+			webHeading: "Co píšeme na webu",
+			webP1:
 				"Krásných fotek je internet plný. My k nim přidáváme to, co na nich vidět není: kdy jet, kde spát, jak se přesouvat, co klidně vynechat a za co se naopak vyplatí připlatit.",
-			approachP2:
+			webP2:
 				"U každé země najdeš články, itineráře a rozpočty pohromadě, ať cestu nemusíš skládat z deseti různých webů.",
+			browseDestinations: "Procházet destinace",
+			readArticles: "Číst články",
+			booksHeading: "Naše knihy",
+			booksIntro: "Všechno, co jsme se na cestách naučili, jsme sepsali i do knih. Jednu dáváme zdarma.",
+			freeBookCta: "Stáhnout zdarma",
+			paidBookCta: "Prohlédnout průvodce",
 			talks: "Přednášky",
 			talksHeading: "O cestování vyprávíme i naživo",
 			talksBody:
@@ -482,11 +500,8 @@ const cs = {
 			requestTalkSubject: "Poptavka prednasky Svet za malo",
 			topicsWeCanCover: "Témata, která umíme připravit",
 			whereSeen: "Kde jsme přednášeli",
-			eventsHeading: "Proběhlé a chystané akce",
+			eventsHeading: "Proběhlé besedy",
 			collab: "Domluvit spolupráci",
-			upcoming: "Co připravujeme",
-			upcomingNote:
-				"Termíny postupně upřesníme. Pro školy, knihovny nebo cestovatelské akce umíme připravit téma i na míru.",
 			contact: "Kontakt",
 			contactHeading: "Máš tip, dotaz nebo nápad na spolupráci?",
 			contactBody:
@@ -506,16 +521,9 @@ const cs = {
 				},
 			],
 			stats: [
-				{
-					value: "2020",
-					label: "rok, kdy jsme web založili",
-				},
-				{
-					value: "300+",
-					label:
-						"článků, itinerářů a tipů",
-				},
-				{ value: "27+", label: "zemí a destinací s průvodcem" },
+				{ value: "10", label: "let na cestách" },
+				{ value: "46", label: "procestovaných zemí" },
+				{ value: "6", label: "kontinentů" },
 			],
 			talksList: [
 				"Pro školy, knihovny, spolky a cestovatelské kluby",
@@ -532,6 +540,11 @@ const cs = {
 				"Peru",
 			],
 			pastEvents: [
+				{
+					date: "20. 11. 2026",
+					title: "Peru",
+					place: "Dolní Habartice",
+				},
 				{
 					date: "24. 3. 2025",
 					title: "Nový Zéland, život v dodávce",
@@ -579,16 +592,6 @@ const cs = {
 					title: "Vietnam s Káťou a Honzou",
 					place: "Dolní Habartice",
 					url: "https://www.facebook.com/events/433382267544839/",
-				},
-			],
-			upcomingTalks: [
-				{
-					title: "Mexiko prakticky a lowcost",
-					meta: "podzim 2026, Praha a Brno",
-				},
-				{
-					title: "Mexiko: jídlo, doprava, bezpečnost a rozpočet",
-					meta: "zima 2026/2027, Severní Čechy",
 				},
 			],
 		},
