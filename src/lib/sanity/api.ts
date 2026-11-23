@@ -143,11 +143,16 @@ const countryProjection = `
   "slug": slug.current,
   locale,
   cover{${imageProjection}},
-  intro[]{${contentProjection}},
   quickFacts,
   continent->{name, "slug": slug.current},
   seoTitle,
   seoDescription
+`;
+
+// `intro` holds the whole destination guide (tens of thousands of characters and
+// dozens of images), so only the guide page loads it, never lists or article pages.
+const countryGuideProjection = `${countryProjection},
+  intro[]{${contentProjection}}
 `;
 
 const articleProjection = `
@@ -654,7 +659,7 @@ export async function fetchDestinationBySlug(
 ): Promise<Destination | null> {
 	try {
 		const { data } = await loadQuery<SanityCountry | null>({
-			query: `*[_type == "country" && slug.current == $slug && locale == $locale][0]{${countryProjection}}`,
+			query: `*[_type == "country" && slug.current == $slug && locale == $locale][0]{${countryGuideProjection}}`,
 			params: { slug, locale },
 			...options,
 		});

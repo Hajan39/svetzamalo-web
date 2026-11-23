@@ -2,6 +2,10 @@ import type { ClientPerspective, QueryParams } from "@sanity/client";
 import { sanityClient } from "sanity:client";
 
 const token = import.meta.env.SANITY_API_READ_TOKEN || import.meta.env.SANITY_API_TOKEN;
+// Local review of unpublished content: the dev server shows drafts on every page.
+// Needs a token; without one the flag is ignored and the site reads published content.
+const previewDrafts =
+	import.meta.env.DEV && import.meta.env.SANITY_PREVIEW_DRAFTS === "true" && Boolean(token);
 
 function parsePerspective(raw: string | undefined): ClientPerspective | undefined {
 	if (!raw) return undefined;
@@ -25,15 +29,18 @@ export async function loadQuery<QueryResponse>({
 	params?: QueryParams;
 	perspectiveCookie?: string;
 }) {
-	const draftMode = Boolean(perspectiveCookie);
+	const visualEditing = Boolean(perspectiveCookie);
+	const draftMode = visualEditing || previewDrafts;
 
 	if (draftMode && !token) {
-		throw new Error("SANITY_API_READ_TOKEN or SANITY_API_TOKEN is required during Visual Editing.");
+		throw new Error("SANITY_API_READ_TOKEN or SANITY_API_TOKEN is required to read drafts.");
 	}
 
-	const perspective: ClientPerspective = draftMode
+	const perspective: ClientPerspective = visualEditing
 		? parsePerspective(perspectiveCookie) ?? "drafts"
-		: "published";
+		: previewDrafts
+			? "previewDrafts" // older name of "drafts"; accepted by every API version
+			: "published";
 	const { result, resultSourceMap } = await sanityClient.fetch<QueryResponse>(
 		query,
 		params ?? {},
@@ -42,8 +49,8 @@ export async function loadQuery<QueryResponse>({
 			// Published content goes through Sanity's CDN; drafts must not be cached.
 			useCdn: !draftMode,
 			perspective,
-			resultSourceMap: draftMode ? "withKeyArraySelector" : false,
-			stega: draftMode,
+			resultSourceMap: visualEditing ? "withKeyArraySelector" : false,
+			stega: visualEditing,
 			...(token ? { token } : {}),
 		},
 	);
