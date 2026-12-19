@@ -48,7 +48,7 @@ vi.mock("./db", () => ({
 		if (!existing) {
 			const row = { email, lead_type: leadType, send_count: 1, last_send_at: state.now };
 			state.rows.push(row);
-			return Promise.resolve([{ send_count: 1 }]);
+			return Promise.resolve([{ send_count: 1, unsubscribe_token: "tok" }]);
 		}
 
 		const withinBudget = existing.send_count < state.maxSends;
@@ -60,7 +60,7 @@ vi.mock("./db", () => ({
 
 		existing.send_count += 1;
 		existing.last_send_at = state.now;
-		return Promise.resolve([{ send_count: existing.send_count }]);
+		return Promise.resolve([{ send_count: existing.send_count, unsubscribe_token: "tok" }]);
 	},
 }));
 
@@ -84,7 +84,7 @@ beforeEach(() => {
 describe("recordLeadAndClaimSend", () => {
 	it("sends on a genuinely new address", async () => {
 		const result = await submit();
-		expect(result).toEqual({ stored: true, send: true, firstTime: true });
+		expect(result).toEqual({ stored: true, send: true, firstTime: true, token: "tok" });
 	});
 
 	it("does not send again while the address is cooling down", async () => {

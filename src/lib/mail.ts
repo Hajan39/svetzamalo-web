@@ -63,8 +63,15 @@ function button(href: string, label: string) {
 	return `<p style="margin:22px 0;"><a href="${href}" style="display:inline-block;background:#0f6cbd;color:#ffffff;font-size:17px;font-weight:700;padding:14px 30px;border-radius:8px;text-decoration:none;">${label}</a></p>`;
 }
 
-export async function sendFreeEbookEmail(to: string) {
-	const url = SHOP.freeEbookDownloadUrl;
+/** The download link for one lead; opening it confirms the address is real. */
+function leadDownloadUrl(token?: string) {
+	return token
+		? `${SHOP.freeEbookDownloadUrl}?l=${encodeURIComponent(token)}`
+		: SHOP.freeEbookDownloadUrl;
+}
+
+export async function sendFreeEbookEmail(to: string, token?: string) {
+	const url = leadDownloadUrl(token);
 	return send(
 		to,
 		"Tvoje knížka od Světa za málo",
@@ -79,8 +86,12 @@ export async function sendFreeEbookEmail(to: string) {
 	);
 }
 
-export async function sendSampleChapterEmail(to: string) {
-	const url = `${SHOP.siteUrl}/downloads/ukazka-kompletni-cestovatelsky-pruvodce.pdf`;
+export const SAMPLE_CHAPTER_URL = `${SHOP.siteUrl}/downloads/ukazka-kompletni-cestovatelsky-pruvodce.pdf`;
+
+export async function sendSampleChapterEmail(to: string, token?: string) {
+	// Through the counting endpoint when there is a lead to confirm; it
+	// redirects a sample lead on to this same file.
+	const url = token ? leadDownloadUrl(token) : SAMPLE_CHAPTER_URL;
 	return send(
 		to,
 		"Ukázková kapitola: Peníze a platební karty",

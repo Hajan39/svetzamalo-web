@@ -12,12 +12,6 @@
 // exactly like the payment webhook: no Origin header, not a CSRF.
 export const ORIGIN_CHECK_EXEMPT = ["/api/comgate/callback", "/api/unsubscribe"];
 
-const FORM_CONTENT_TYPES = [
-	"application/x-www-form-urlencoded",
-	"multipart/form-data",
-	"text/plain",
-];
-
 /**
  * True when a POST looks like it came from another site. A browser form POST
  * carries an Origin (or at least a Referer) matching the host it was served
@@ -29,11 +23,11 @@ export function isCrossSitePost(request: Request, url: URL): boolean {
 		return false;
 	}
 
-	const contentType = request.headers.get("content-type") || "";
-	if (!FORM_CONTENT_TYPES.some((type) => contentType.includes(type))) {
-		return false;
-	}
-
+	// Every content type, JSON included. A cross-site page cannot forge a JSON
+	// POST, so for CSRF alone the form types would do, but the public endpoints
+	// are also called directly by bots that never load a page. A browser always
+	// sends Origin on a POST; a script that posts straight to the API usually
+	// sends neither header. It can be faked, so this is a filter, not a proof.
 	// Compared against the request's own host rather than a configured URL, so
 	// apex and www hostnames both work without extra configuration.
 	const source =

@@ -22,6 +22,7 @@ import {
 import { runReadinessChecks, type Check } from "@/lib/readiness";
 import { conversionRate, loadShopStats, type ShopStats } from "@/lib/stats";
 import { isRateLimited } from "@/lib/spamGuard";
+import { isOverBudget, isRateLimitedDurable } from "@/lib/durableRateLimit";
 import { isPaidBookFileExposed, SHOP } from "@/lib/shopConfig";
 
 let notice = "";
@@ -53,11 +54,20 @@ if (Astro.request.method === "POST") {
 	if (action === "request-link") {
 		const email = String(form.get("email") || "").trim();
 		// Rate limited because this endpoint sends mail to a third party.
-		if (isRateLimited(Astro.request, "admin-login")) {
+		if (
+			isRateLimited(Astro.request, "admin-login") ||
+			(await isRateLimitedDurable(Astro.request, "admin-login", 5))
+		) {
 			notice = "Příliš mnoho pokusů. Zkus to za chvíli.";
 			noticeKind = "error";
 		} else {
-			if (isEmailLoginAvailable() && isAllowedAdminEmail(email)) {
+			// The shared budget caps what this form can mail in total, whoever
+			// asks and from however many addresses.
+			if (
+				isEmailLoginAvailable() &&
+				isAllowedAdminEmail(email) &&
+				!(await isOverBudget("admin-link-mail", "*", 5))
+			) {
 				try {
 					const token = await createLoginToken(email);
 					await sendAdminLoginEmail(
@@ -74,7 +84,14 @@ if (Astro.request.method === "POST") {
 				"Pokud adresa patří správci, poslali jsme na ni přihlašovací odkaz.";
 		}
 	} else if (action === "login") {
-		if (isRateLimited(Astro.request, "admin-login")) {
+		// Per address and in total: a password guessed from a thousand addresses
+		// is still one password being guessed. The in-memory limiter alone reset
+		// on every cold start, which left the fallback password open to it.
+		if (
+			isRateLimited(Astro.request, "admin-login") ||
+			(await isRateLimitedDurable(Astro.request, "admin-login", 5)) ||
+			(await isOverBudget("admin-password", "*", 20))
+		) {
 			notice = "Příliš mnoho pokusů. Zkus to za chvíli.";
 			noticeKind = "error";
 		} else if (await verifyPassword(String(form.get("password") || ""))) {

@@ -1,5 +1,6 @@
 ---
 import BookMockup from "@/components/marketing/BookMockup.astro";
+import { jsonForScript } from "@/lib/htmlJson";
 import BookOrderForm from "@/components/marketing/BookOrderForm.astro";
 import Layout from "@/layouts/Layout.astro";
 import {
@@ -210,7 +211,7 @@ const jsonLd = {
 	siteConfig={siteConfig}
 >
 	<Fragment slot="head">
-		<script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)}></script>
+		<script type="application/ld+json" is:inline set:html={jsonForScript(jsonLd)}></script>
 	</Fragment>
 	<section class="sales-hero">
 		<div class="sales-hero-photo" style={`background-image: url('${SALES_HERO_PHOTO}')`} aria-hidden="true"></div>

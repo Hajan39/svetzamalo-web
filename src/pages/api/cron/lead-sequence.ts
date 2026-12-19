@@ -30,6 +30,9 @@ export const GET: APIRoute = async ({ request }) => {
 		SELECT l.* FROM shop_leads l
 		WHERE l.lead_type IN ('ebook', 'sample')
 		  AND l.unsubscribed_at IS NULL
+		  -- Only people who opened the download link. The form accepts any
+		  -- address, so an unconfirmed one may belong to someone who never asked.
+		  AND l.confirmed_at IS NOT NULL
 		  AND l.next_send_at IS NOT NULL
 		  AND l.next_send_at <= now()
 		  AND NOT EXISTS (

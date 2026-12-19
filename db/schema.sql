@@ -145,3 +145,15 @@ CREATE TABLE IF NOT EXISTS shop_rate_limit (
 );
 
 CREATE INDEX IF NOT EXISTS shop_rate_limit_window_idx ON shop_rate_limit (window_start);
+
+-- Set when the reader opens the download link from the first mail. The
+-- follow-up sequence only goes to confirmed leads: the form takes any address
+-- anyone types, so without this a bot (or a typo) signs a stranger up for four
+-- marketing mails they never asked for.
+ALTER TABLE shop_leads ADD COLUMN IF NOT EXISTS confirmed_at TIMESTAMPTZ;
+
+-- Leads from before this column existed are left unconfirmed on purpose, since
+-- they include whatever the bot submitted. To keep the sequence running for
+-- the genuine ones, confirm everything older than the incident by hand:
+--   UPDATE shop_leads SET confirmed_at = created_at
+--   WHERE confirmed_at IS NULL AND created_at < '2026-12-17';

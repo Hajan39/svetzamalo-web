@@ -24,12 +24,26 @@ export async function isRateLimitedDurable(
 	limit: number,
 	windowMinutes = 10,
 ): Promise<boolean> {
-	if (!isDbConfigured()) return false;
-
 	const client = clientKey(request);
 	// Unknown means the proxy sent no address. Counting every such request
 	// against one shared key would let one bad client lock out the rest.
 	if (client === "unknown") return false;
+	return isOverBudget(bucket, client, limit, windowMinutes);
+}
+
+/**
+ * The same counter under a key of the caller's choosing. A per-address limit
+ * does nothing against a guess spread over many addresses, so the things worth
+ * protecting absolutely (password attempts, mails that cost quota) also count
+ * against one shared key.
+ */
+export async function isOverBudget(
+	bucket: string,
+	client: string,
+	limit: number,
+	windowMinutes = 10,
+): Promise<boolean> {
+	if (!isDbConfigured()) return false;
 
 	try {
 		// The upsert both restarts an expired window and increments a live one,

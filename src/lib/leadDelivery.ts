@@ -25,7 +25,7 @@ export const DAILY_SEND_LIMIT = Number.parseInt(
 );
 
 export type LeadOutcome =
-	| { stored: true; send: true; firstTime: boolean }
+	| { stored: true; send: true; firstTime: boolean; token: string }
 	| { stored: true; send: false; reason: "address_quota" | "daily_quota" };
 
 /**
@@ -89,12 +89,18 @@ export async function recordLeadAndClaimSend(input: {
 			    shop_leads.last_send_at IS NULL
 			    OR shop_leads.last_send_at < now() - ${RESEND_COOLDOWN}::interval
 			  )
-		RETURNING send_count
-	`) as unknown as { send_count: number }[];
+		RETURNING send_count, unsubscribe_token
+	`) as unknown as { send_count: number; unsubscribe_token: string }[];
 
 	if (rows.length === 0) {
 		return { stored: true, send: false, reason: "address_quota" };
 	}
 
-	return { stored: true, send: true, firstTime: rows[0].send_count === 1 };
+	return {
+		stored: true,
+		send: true,
+		firstTime: rows[0].send_count === 1,
+		// Goes into the download link, so opening it can confirm this lead.
+		token: rows[0].unsubscribe_token,
+	};
 }

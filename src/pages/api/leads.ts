@@ -99,8 +99,8 @@ export const POST: APIRoute = async ({ request, redirect }) => {
 	// it. Before, the row was deduplicated but the mail was not, so the same
 	// address submitted repeatedly sent repeatedly.
 	if (outcome.send) {
-		if (wantsEbook) await sendFreeEbookEmail(email);
-		else if (leadType === "sample") await sendSampleChapterEmail(email);
+		if (wantsEbook) await sendFreeEbookEmail(email, outcome.token);
+		else if (leadType === "sample") await sendSampleChapterEmail(email, outcome.token);
 	} else if (outcome.reason === "daily_quota") {
 		console.warn(
 			"[leads] daily send limit reached, lead stored without a mail",

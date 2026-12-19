@@ -1,21 +1,7 @@
 import type { APIRoute } from "astro";
+import { toCsv } from "@/lib/csv";
 import { ADMIN_COOKIE, isAuthenticated } from "@/lib/adminAuth";
 import { db, isDbConfigured, type LeadRow, type OrderRow } from "@/lib/db";
-
-function csvCell(value: unknown): string {
-	const text = value === null || value === undefined ? "" : String(value);
-	// Excel and Sheets both need the quote-doubling form for embedded quotes.
-	return `"${text.replace(/"/g, '""')}"`;
-}
-
-function toCsv(rows: Record<string, unknown>[], columns: string[]): string {
-	const header = columns.map(csvCell).join(";");
-	const body = rows
-		.map((row) => columns.map((column) => csvCell(row[column])).join(";"))
-		.join("\n");
-	// BOM so Excel opens the Czech characters in UTF-8 rather than as mojibake.
-	return `﻿${header}\n${body}`;
-}
 
 export const GET: APIRoute = async ({ url, cookies }) => {
 	if (!(await isAuthenticated(cookies.get(ADMIN_COOKIE)?.value))) {

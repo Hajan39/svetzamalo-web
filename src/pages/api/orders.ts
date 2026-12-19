@@ -10,6 +10,7 @@ import {
 	SHOP,
 } from "@/lib/shopConfig";
 import { isHoneypotTripped, isRateLimited } from "@/lib/spamGuard";
+import { isRateLimitedDurable } from "@/lib/durableRateLimit";
 
 const orderSchema = z.object({
 	email: z.email(),
@@ -94,7 +95,13 @@ export const POST: APIRoute = async ({ request, redirect }) => {
 		return redirect("/book/success", 303);
 	}
 
-	if (isRateLimited(request, "orders")) {
+	// A bank-transfer order mails payment details to whatever address it was
+	// given, so this endpoint can spend the sending quota exactly like the lead
+	// form did. The durable limit is the one that holds across instances.
+	if (
+		isRateLimited(request, "orders") ||
+		(await isRateLimitedDurable(request, "orders", 6))
+	) {
 		return new Response(JSON.stringify({ error: "rate_limited" }), {
 			status: 429,
 		});

@@ -44,7 +44,12 @@ export const GET: APIRoute = async (context) => {
 		if (isDbConfigured() && !isLikelyBot(context.request)) {
 			// Only the path of the referring page on this site — no visitor data.
 			const referer = context.request.headers.get("referer");
-			const path = referer ? new URL(referer).pathname.slice(0, 200) : null;
+			let path: string | null = null;
+			try {
+				path = referer ? new URL(referer).pathname.slice(0, 200) : null;
+			} catch {
+				// A junk Referer costs the attribution, never the redirect.
+			}
 			db()`INSERT INTO shop_affiliate_clicks (slug, locale, referer) VALUES (${slug}, ${locale}, ${path})`.catch(
 				(error: unknown) => console.warn("[go] click not recorded:", error),
 			);
