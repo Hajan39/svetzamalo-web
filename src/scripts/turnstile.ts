@@ -10,6 +10,7 @@ interface TurnstileApi {
 		container: HTMLElement,
 		options: {
 			sitekey: string;
+			action?: string;
 			appearance?: "always" | "execute" | "interaction-only";
 			callback: (token: string) => void;
 			"error-callback"?: () => void;
@@ -62,6 +63,7 @@ function loadTurnstile(): Promise<TurnstileApi> {
 export async function getTurnstileToken(
 	slot: HTMLElement,
 	siteKey: string,
+	action: string,
 ): Promise<string> {
 	const turnstile = await loadTurnstile();
 
@@ -78,6 +80,8 @@ export async function getTurnstileToken(
 
 		widgetId = turnstile.render(slot, {
 			sitekey: siteKey,
+			// Echoed back by siteverify; the server only accepts its own action.
+			action,
 			appearance: "interaction-only",
 			callback: (token) =>
 				finish(() => {

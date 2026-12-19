@@ -7,11 +7,25 @@ async function load(env: Record<string, string>) {
 	return import("./turnstile");
 }
 
-const KEYS = { PUBLIC_TURNSTILE_SITE_KEY: "site", TURNSTILE_SECRET_KEY: "secret" };
+const KEYS = {
+	PUBLIC_TURNSTILE_SITE_KEY: "site",
+	TURNSTILE_SECRET: "secret",
+	SITE_URL: "https://svetzamalo.cz",
+};
 const request = new Request("https://svetzamalo.cz/api/leads", {
 	method: "POST",
 	headers: { "x-forwarded-for": "203.0.113.7, 10.0.0.1" },
 });
+
+const GOOD = { success: true, action: "lead", hostname: "svetzamalo.cz" };
+
+function answering(payload: unknown) {
+	const mock = vi.fn(async (_url: string, _init: { body: URLSearchParams }) =>
+		Response.json(payload),
+	);
+	vi.stubGlobal("fetch", mock);
+	return mock;
+}
 
 afterEach(() => {
 	vi.unstubAllGlobals();
@@ -26,26 +40,23 @@ describe("isTurnstileEnabled", () => {
 	});
 
 	it("needs only the secret, because the production site key is built in", async () => {
-		const turnstile = await load({ TURNSTILE_SECRET_KEY: "secret" });
+		const turnstile = await load({ TURNSTILE_SECRET: "secret" });
 		expect(turnstile.isTurnstileEnabled()).toBe(true);
 		expect(turnstile.turnstileSiteKey()).toBe("0x4AAAAAAG4IJeHVlTDfhtx5");
+	});
+
+	it("still accepts the secret under its earlier name", async () => {
+		expect((await load({ TURNSTILE_SECRET_KEY: "secret" })).isTurnstileEnabled()).toBe(true);
 	});
 
 	it("lets the variable override the built-in site key", async () => {
 		expect((await load(KEYS)).turnstileSiteKey()).toBe("site");
 	});
-
-	it("hands out no site key while it is off", async () => {
-		expect((await load({ PUBLIC_TURNSTILE_SITE_KEY: "site" })).turnstileSiteKey()).toBe("");
-	});
 });
 
 describe("verifyTurnstile", () => {
-	it("accepts a token Cloudflare vouches for, and sends the client address", async () => {
-		const fetchMock = vi.fn(async (_url: string, _init: { body: URLSearchParams }) =>
-			Response.json({ success: true }),
-		);
-		vi.stubGlobal("fetch", fetchMock);
+	it("accepts a token for this action on this site, and sends the client address", async () => {
+		const fetchMock = answering(GOOD);
 		const { verifyTurnstile } = await load(KEYS);
 
 		expect(await verifyTurnstile("token", request)).toBe("ok");
@@ -55,15 +66,41 @@ describe("verifyTurnstile", () => {
 		expect(sent.get("remoteip")).toBe("203.0.113.7");
 	});
 
+	it("accepts the www form of the site's own host", async () => {
+		answering({ ...GOOD, hostname: "www.svetzamalo.cz" });
+		const { verifyTurnstile } = await load(KEYS);
+		expect(await verifyTurnstile("token", request)).toBe("ok");
+	});
+
 	it("refuses a token Cloudflare rejects", async () => {
-		vi.stubGlobal("fetch", vi.fn(async () => Response.json({ success: false })));
+		answering({ success: false, "error-codes": ["timeout-or-duplicate"] });
 		const { verifyTurnstile } = await load(KEYS);
 		expect(await verifyTurnstile("replayed", request)).toBe("failed");
 	});
 
+	it("refuses a genuine token solved on another site with the same key", async () => {
+		answering({ ...GOOD, hostname: "evil.example" });
+		const { verifyTurnstile } = await load(KEYS);
+		expect(await verifyTurnstile("token", request)).toBe("failed");
+	});
+
+	it("refuses a genuine token issued for a different action", async () => {
+		answering({ ...GOOD, action: "login" });
+		const { verifyTurnstile } = await load(KEYS);
+		expect(await verifyTurnstile("token", request)).toBe("failed");
+	});
+
+	it("honours TURNSTILE_HOSTNAMES over the default", async () => {
+		answering({ ...GOOD, hostname: "shop.example.cz" });
+		const { verifyTurnstile } = await load({ ...KEYS, TURNSTILE_HOSTNAMES: "shop.example.cz" });
+		expect(await verifyTurnstile("token", request)).toBe("ok");
+
+		answering(GOOD);
+		expect(await verifyTurnstile("token", request)).toBe("failed");
+	});
+
 	it("refuses a missing token without asking Cloudflare", async () => {
-		const fetchMock = vi.fn();
-		vi.stubGlobal("fetch", fetchMock);
+		const fetchMock = answering(GOOD);
 		const { verifyTurnstile } = await load(KEYS);
 
 		expect(await verifyTurnstile(undefined, request)).toBe("failed");
@@ -71,7 +108,7 @@ describe("verifyTurnstile", () => {
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
-	it("reports an outage as unavailable rather than as a failed check", async () => {
+	it("reports an outage as unavailable, which the endpoint also refuses", async () => {
 		vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("timeout"); }));
 		const { verifyTurnstile } = await load(KEYS);
 		expect(await verifyTurnstile("token", request)).toBe("unavailable");

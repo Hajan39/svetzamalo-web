@@ -194,7 +194,7 @@ function checkTurnstile(): Check {
 	return {
 		label: "Ochrana formuláře (Turnstile)",
 		state: "fail",
-		detail: "Vypnuto: chybí TURNSTILE_SECRET_KEY ve Vercelu. Najdeš ho v Cloudflare u widgetu Turnstile.",
+		detail: "Vypnuto: chybí TURNSTILE_SECRET ve Vercelu. Najdeš ho v Cloudflare u widgetu Turnstile.",
 	};
 }
 

@@ -53,18 +53,23 @@ export const POST: APIRoute = async ({ request, redirect }) => {
 	}
 
 	// After the rate limits, so a flood is turned away before it costs a call
-	// to Cloudflare. An outage there lets the request through: the limits above
-	// and the send budgets below still bound what it can do.
+	// to Cloudflare. Refused when the check fails and when it cannot be made.
 	if (isTurnstileEnabled()) {
 		const fields = body as Record<string, unknown>;
 		const verdict = await verifyTurnstile(
 			fields?.turnstileToken ?? fields?.["cf-turnstile-response"],
 			request,
 		);
-		if (verdict === "failed") {
-			return new Response(JSON.stringify({ error: "verification_failed" }), {
-				status: 403,
-			});
+		if (verdict !== "ok") {
+			return new Response(
+				JSON.stringify({
+					error:
+						verdict === "failed"
+							? "verification_failed"
+							: "verification_unavailable",
+				}),
+				{ status: verdict === "failed" ? 403 : 503 },
+			);
 		}
 	}
 

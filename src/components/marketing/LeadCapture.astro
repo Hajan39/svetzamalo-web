@@ -20,7 +20,7 @@ import BookMockup from '@/components/marketing/BookMockup.astro';
 import HoneypotField from '@/components/forms/HoneypotField.astro';
 import { translations } from '@/i18n/translations';
 import { getLangFromUrl, useTranslations } from '@/i18n/utils';
-import { turnstileSiteKey } from '@/lib/turnstile';
+import { LEAD_ACTION, turnstileSiteKey } from '@/lib/turnstile';
 
 const locale = getLangFromUrl(Astro.url);
 const t = useTranslations(locale);
@@ -49,7 +49,7 @@ const {
     <h2>{title}</h2>
     <p>{text}</p>
   </div>
-  <form method="post" action="/api/leads" class="lead-form" data-turnstile-sitekey={siteKey || undefined} data-error-text={t('leadCapture.error')}>
+  <form method="post" action="/api/leads" class="lead-form" data-turnstile-sitekey={siteKey || undefined} data-turnstile-action={LEAD_ACTION} data-error-text={t('leadCapture.error')}>
     <input type="hidden" name="leadType" value={leadType} />
     <input type="hidden" name="source" value={source} />
     <HoneypotField id={`hp-lead-${source}`} />
@@ -143,7 +143,7 @@ const {
           if (!(slot instanceof HTMLElement)) return fail();
           // No token means the check did not pass or could not load. The
           // server would refuse the request anyway, so say so here.
-          const token = await getTurnstileToken(slot, siteKey).catch(() => null);
+          const token = await getTurnstileToken(slot, siteKey, form.dataset.turnstileAction || 'lead').catch(() => null);
           if (!token) return fail();
           payload.turnstileToken = token;
         }
