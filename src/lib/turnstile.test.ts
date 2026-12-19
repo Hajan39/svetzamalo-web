@@ -19,10 +19,20 @@ afterEach(() => {
 });
 
 describe("isTurnstileEnabled", () => {
-	it("needs both keys, so half a configuration cannot lock the form", async () => {
+	it("stays off until the secret is set, so a deploy without it cannot lock the form", async () => {
 		expect((await load(KEYS)).isTurnstileEnabled()).toBe(true);
 		expect((await load({ PUBLIC_TURNSTILE_SITE_KEY: "site" })).isTurnstileEnabled()).toBe(false);
-		expect((await load({ TURNSTILE_SECRET_KEY: "secret" })).isTurnstileEnabled()).toBe(false);
+		expect((await load({})).isTurnstileEnabled()).toBe(false);
+	});
+
+	it("needs only the secret, because the production site key is built in", async () => {
+		const turnstile = await load({ TURNSTILE_SECRET_KEY: "secret" });
+		expect(turnstile.isTurnstileEnabled()).toBe(true);
+		expect(turnstile.turnstileSiteKey()).toBe("0x4AAAAAAG4IJeHVlTDfhtx5");
+	});
+
+	it("lets the variable override the built-in site key", async () => {
+		expect((await load(KEYS)).turnstileSiteKey()).toBe("site");
 	});
 
 	it("hands out no site key while it is off", async () => {

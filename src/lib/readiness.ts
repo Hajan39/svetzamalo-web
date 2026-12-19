@@ -180,11 +180,7 @@ async function checkFreeEbook(): Promise<Check> {
 	};
 }
 
-/** Half a configuration is the state worth flagging: it looks set up and is off. */
 function checkTurnstile(): Check {
-	const site = Boolean((import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "").trim());
-	const secret = Boolean((import.meta.env.TURNSTILE_SECRET_KEY || "").trim());
-
 	if (isTurnstileEnabled()) {
 		return {
 			label: "Ochrana formuláře (Turnstile)",
@@ -192,17 +188,13 @@ function checkTurnstile(): Check {
 			detail: "Zapnuto, formulář na knížku zdarma ověřuje návštěvníky.",
 		};
 	}
-	if (site !== secret) {
-		return {
-			label: "Ochrana formuláře (Turnstile)",
-			state: "fail",
-			detail: `Nastavený je jen ${site ? "PUBLIC_TURNSTILE_SITE_KEY" : "TURNSTILE_SECRET_KEY"}. Bez obou klíčů je ochrana vypnutá.`,
-		};
-	}
+	// The site key ships with the code, so the secret is the only thing that
+	// can be missing. Failing rather than warning: the widget exists and the
+	// form is still open to the bot it was created to stop.
 	return {
 		label: "Ochrana formuláře (Turnstile)",
-		state: "warn",
-		detail: "Vypnuto. Formulář chrání jen limity; doplň PUBLIC_TURNSTILE_SITE_KEY a TURNSTILE_SECRET_KEY.",
+		state: "fail",
+		detail: "Vypnuto: chybí TURNSTILE_SECRET_KEY ve Vercelu. Najdeš ho v Cloudflare u widgetu Turnstile.",
 	};
 }
 
