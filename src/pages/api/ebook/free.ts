@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { db, isDbConfigured, recordDownload } from "@/lib/db";
 import { SAMPLE_CHAPTER_URL } from "@/lib/mail";
+import { withSchema } from "@/lib/schemaGuard";
 import { SHOP } from "@/lib/shopConfig";
 import { isLikelyBot } from "@/lib/spamGuard";
 
@@ -11,12 +12,12 @@ import { isLikelyBot } from "@/lib/spamGuard";
  */
 async function confirmLead(token: string): Promise<string | null> {
 	try {
-		const rows = (await db()`
+		const rows = (await withSchema(() => db()`
 			UPDATE shop_leads
 			SET confirmed_at = COALESCE(confirmed_at, now())
 			WHERE unsubscribe_token = ${token}
 			RETURNING lead_type
-		`) as unknown as { lead_type: string }[];
+		`)) as unknown as { lead_type: string }[];
 		return rows[0]?.lead_type ?? null;
 	} catch (error) {
 		console.warn("[ebook/free] lead not confirmed:", error);

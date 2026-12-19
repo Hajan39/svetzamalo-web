@@ -1,4 +1,5 @@
 import { db } from "./db";
+import { withSchema } from "./schemaGuard";
 
 /**
  * How many times one address may ever be sent the free ebook, and how long it
@@ -10,7 +11,7 @@ import { db } from "./db";
  * sending quota.
  */
 export const MAX_SENDS_PER_ADDRESS = 3;
-export const RESEND_COOLDOWN = "15 minutes";
+export const RESEND_COOLDOWN_MINUTES = 15;
 
 /**
  * A ceiling on everything the lead form can send in a day.
@@ -36,13 +37,21 @@ export type LeadOutcome =
  * each send, which is exactly the burst a bot produces. The conflict target
  * matches the unique index on (lower(email), lead_type).
  */
-export async function recordLeadAndClaimSend(input: {
+interface LeadInput {
 	email: string;
 	leadType: string;
 	source: string | null;
 	locale: string;
 	wantsMail: boolean;
-}): Promise<LeadOutcome> {
+}
+
+export function recordLeadAndClaimSend(input: LeadInput): Promise<LeadOutcome> {
+	// A database from before the send budget is upgraded on the spot and the
+	// write retried, so the form works whichever of code and schema lands first.
+	return withSchema(() => claim(input));
+}
+
+async function claim(input: LeadInput): Promise<LeadOutcome> {
 	const sql = db();
 
 	if (!input.wantsMail) {
@@ -87,7 +96,7 @@ export async function recordLeadAndClaimSend(input: {
 			WHERE shop_leads.send_count < ${MAX_SENDS_PER_ADDRESS}
 			  AND (
 			    shop_leads.last_send_at IS NULL
-			    OR shop_leads.last_send_at < now() - ${RESEND_COOLDOWN}::interval
+			    OR shop_leads.last_send_at < now() - make_interval(mins => ${RESEND_COOLDOWN_MINUTES}::int)
 			  )
 		RETURNING send_count, unsubscribe_token
 	`) as unknown as { send_count: number; unsubscribe_token: string }[];

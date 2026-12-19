@@ -1,4 +1,5 @@
 import { db } from "./db";
+import { withSchema } from "./schemaGuard";
 
 /**
  * Aggregates for /admin. Everything is counted in Postgres rather than by
@@ -63,7 +64,11 @@ interface DownloadRow {
 	paid_last7: number;
 }
 
-export async function loadShopStats(): Promise<ShopStats> {
+export function loadShopStats(): Promise<ShopStats> {
+	return withSchema(loadStats);
+}
+
+async function loadStats(): Promise<ShopStats> {
 	const sql = db();
 
 	const [leadRows, sourceRows, orderRows, downloadRows] = await Promise.all([

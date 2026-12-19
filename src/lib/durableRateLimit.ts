@@ -1,4 +1,5 @@
 import { db, isDbConfigured } from "./db";
+import { withSchema } from "./schemaGuard";
 
 /**
  * Rate limiting that survives a cold start.
@@ -48,22 +49,25 @@ export async function isOverBudget(
 	try {
 		// The upsert both restarts an expired window and increments a live one,
 		// so two requests arriving together cannot both see a fresh window.
-		const rows = (await db()`
+		// make_interval with an explicit cast, not `$1 || ' minutes'`: a bind
+		// parameter next to the concatenation operator leaves Postgres unable to
+		// infer its type, and the statement fails at runtime.
+		const rows = (await withSchema(() => db()`
 			INSERT INTO shop_rate_limit (bucket, client, window_start, hits)
 			VALUES (${bucket}, ${client}, now(), 1)
 			ON CONFLICT (bucket, client) DO UPDATE
 				SET hits = CASE
-				      WHEN shop_rate_limit.window_start < now() - (${windowMinutes} || ' minutes')::interval
+				      WHEN shop_rate_limit.window_start < now() - make_interval(mins => ${windowMinutes}::int)
 				      THEN 1
 				      ELSE shop_rate_limit.hits + 1
 				    END,
 				    window_start = CASE
-				      WHEN shop_rate_limit.window_start < now() - (${windowMinutes} || ' minutes')::interval
+				      WHEN shop_rate_limit.window_start < now() - make_interval(mins => ${windowMinutes}::int)
 				      THEN now()
 				      ELSE shop_rate_limit.window_start
 				    END
 			RETURNING hits
-		`) as unknown as { hits: number }[];
+		`)) as unknown as { hits: number }[];
 
 		return (rows[0]?.hits ?? 0) > limit;
 	} catch (error) {

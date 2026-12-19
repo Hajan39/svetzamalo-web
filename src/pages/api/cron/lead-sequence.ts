@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { withSchema } from "@/lib/schemaGuard";
 import { pruneRateLimits } from "@/lib/durableRateLimit";
 import { db, isDbConfigured, type LeadRow } from "@/lib/db";
 import {
@@ -26,7 +27,7 @@ export const GET: APIRoute = async ({ request }) => {
 	if (!isMailConfigured()) return Response.json({ error: "no_mail" }, { status: 503 });
 
 	const sql = db();
-	const due = (await sql`
+	const due = (await withSchema(() => sql`
 		SELECT l.* FROM shop_leads l
 		WHERE l.lead_type IN ('ebook', 'sample')
 		  AND l.unsubscribed_at IS NULL
@@ -41,7 +42,7 @@ export const GET: APIRoute = async ({ request }) => {
 		  )
 		ORDER BY l.next_send_at
 		LIMIT ${BATCH}
-	`) as unknown as LeadRow[];
+	`)) as unknown as LeadRow[];
 
 	let sent = 0;
 	let finished = 0;
