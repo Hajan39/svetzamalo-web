@@ -1,0 +1,63 @@
+name: Database migration
+
+# Applies db/schema.sql to the production database. Manual only: nothing here
+# runs on a push or a pull request, so a schema change reaches production
+# because someone pressed the button, never as a side effect of a merge.
+#
+# Run it BEFORE merging code that needs the new schema. Pick the branch that
+# carries the schema in "Use workflow from"; schema.sql is IF NOT EXISTS
+# throughout, so running it again is harmless.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "migrate" to apply db/schema.sql to production'
+        required: true
+
+permissions:
+  contents: read
+
+# Two migrations at once would race on the same ALTER TABLE.
+concurrency:
+  group: database-migration
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - name: Require confirmation
+        if: ${{ inputs.confirm != 'migrate' }}
+        run: |
+          echo '::error::Not confirmed. Type "migrate" into the confirm field.'
+          exit 1
+
+      - uses: actions/checkout@v4
+
+      - name: Require the connection string
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo '::error::DATABASE_URL is not set. Add it under Settings > Secrets and variables > Actions.'
+            exit 1
+          fi
+
+      # One transaction: a failure half way leaves the database as it was,
+      # instead of with some columns added and others not.
+      - name: Apply schema
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction -q -f db/schema.sql
+
+      - name: Report what is there now
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -At <<'SQL'
+          SELECT 'table: ' || table_name
+          FROM information_schema.tables
+          WHERE table_schema = 'public' AND table_name LIKE 'shop_%'
+          ORDER BY 1;
+          SELECT 'shop_leads column: ' || column_name
+          FROM information_schema.columns
+          WHERE table_name = 'shop_leads'
+          ORDER BY ordinal_position;
+          SQL
