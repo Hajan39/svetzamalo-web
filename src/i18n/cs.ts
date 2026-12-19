@@ -53,6 +53,7 @@ const cs = {
 
 		"leadCapture.emailLabel": "E-mail",
 		"leadCapture.emailPlaceholder": "Tvůj e-mail",
+		"leadCapture.error": "Odeslání se nepovedlo. Zkus to prosím za chvíli znovu.",
 		"leadCapture.success": "Hotovo, knížku jsme ti poslali. Kdyby nedorazila, mrkni do spamu nebo do hromadné pošty.",
 
 		"articleCard.read": "Číst článek",

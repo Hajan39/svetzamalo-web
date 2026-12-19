@@ -6,6 +6,7 @@ import { isFreeEbookLive } from "@/lib/shopConfig";
 import { isHoneypotTripped, isRateLimited } from "@/lib/spamGuard";
 import { isRateLimitedDurable } from "@/lib/durableRateLimit";
 import { recordLeadAndClaimSend } from "@/lib/leadDelivery";
+import { isTurnstileEnabled, verifyTurnstile } from "@/lib/turnstile";
 
 const leadSchema = z.object({
 	email: z.email(),
@@ -49,6 +50,22 @@ export const POST: APIRoute = async ({ request, redirect }) => {
 		return new Response(JSON.stringify({ error: "rate_limited" }), {
 			status: 429,
 		});
+	}
+
+	// After the rate limits, so a flood is turned away before it costs a call
+	// to Cloudflare. An outage there lets the request through: the limits above
+	// and the send budgets below still bound what it can do.
+	if (isTurnstileEnabled()) {
+		const fields = body as Record<string, unknown>;
+		const verdict = await verifyTurnstile(
+			fields?.turnstileToken ?? fields?.["cf-turnstile-response"],
+			request,
+		);
+		if (verdict === "failed") {
+			return new Response(JSON.stringify({ error: "verification_failed" }), {
+				status: 403,
+			});
+		}
 	}
 
 	const result = leadSchema.safeParse(body);

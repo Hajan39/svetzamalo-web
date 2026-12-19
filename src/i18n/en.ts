@@ -53,6 +53,7 @@ const en = {
 
 		"leadCapture.emailLabel": "Email",
 		"leadCapture.emailPlaceholder": "Your email",
+		"leadCapture.error": "That did not go through. Please try again in a moment.",
 		"leadCapture.success": "Done. The ebook is on its way — check your spam folder too.",
 
 		"articleCard.read": "Read article",

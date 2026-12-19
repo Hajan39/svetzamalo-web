@@ -2,6 +2,7 @@ import {
 	isEmailLoginAvailable,
 	isPasswordLoginAvailable,
 } from "./adminAuth";
+import { isTurnstileEnabled } from "./turnstile";
 import { db, isDbConfigured } from "./db";
 import { isMailConfigured } from "./mail";
 import {
@@ -179,6 +180,32 @@ async function checkFreeEbook(): Promise<Check> {
 	};
 }
 
+/** Half a configuration is the state worth flagging: it looks set up and is off. */
+function checkTurnstile(): Check {
+	const site = Boolean((import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || "").trim());
+	const secret = Boolean((import.meta.env.TURNSTILE_SECRET_KEY || "").trim());
+
+	if (isTurnstileEnabled()) {
+		return {
+			label: "Ochrana formuláře (Turnstile)",
+			state: "ok",
+			detail: "Zapnuto, formulář na knížku zdarma ověřuje návštěvníky.",
+		};
+	}
+	if (site !== secret) {
+		return {
+			label: "Ochrana formuláře (Turnstile)",
+			state: "fail",
+			detail: `Nastavený je jen ${site ? "PUBLIC_TURNSTILE_SITE_KEY" : "TURNSTILE_SECRET_KEY"}. Bez obou klíčů je ochrana vypnutá.`,
+		};
+	}
+	return {
+		label: "Ochrana formuláře (Turnstile)",
+		state: "warn",
+		detail: "Vypnuto. Formulář chrání jen limity; doplň PUBLIC_TURNSTILE_SITE_KEY a TURNSTILE_SECRET_KEY.",
+	};
+}
+
 export async function runReadinessChecks(): Promise<Check[]> {
 	const [database, paidBookFile] = await Promise.all([
 		checkDatabase(),
@@ -247,6 +274,7 @@ export async function runReadinessChecks(): Promise<Check[]> {
 		bank,
 		comgate,
 		checkComgateCredentials(),
+		checkTurnstile(),
 	];
 
 
