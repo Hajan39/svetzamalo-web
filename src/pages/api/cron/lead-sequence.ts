@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { pruneRateLimits } from "@/lib/durableRateLimit";
 import { db, isDbConfigured, type LeadRow } from "@/lib/db";
 import {
 	daysUntilFollowing,
@@ -74,6 +75,10 @@ export const GET: APIRoute = async ({ request }) => {
 		sent++;
 	}
 
-	console.log(`[lead-sequence] due=${due.length} sent=${sent} finished=${finished} failed=${failed}`);
-	return Response.json({ due: due.length, sent, finished, failed });
+	// Piggybacks on the daily run rather than adding a cron: expired windows are
+	// dead weight and nothing depends on them going away promptly.
+	const pruned = await pruneRateLimits();
+
+	console.log(`[lead-sequence] due=${due.length} sent=${sent} finished=${finished} failed=${failed} pruned=${pruned}`);
+	return Response.json({ due: due.length, sent, finished, failed, pruned });
 };

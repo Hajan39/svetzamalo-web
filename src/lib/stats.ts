@@ -13,6 +13,13 @@ export interface ShopStats {
 		ebook: number;
 		newsletter: number;
 		topSources: { source: string; count: number }[];
+		/**
+		 * Ebook mails sent in the last 24 hours, and the worst offender.
+		 * A bot drained the Resend quota through the public form once; the
+		 * number that would have shown it is this one.
+		 */
+		sentLast24: number;
+		busiestAddressSends: number;
 	};
 	orders: {
 		total: number;
@@ -36,6 +43,8 @@ interface CountRow {
 	last30: number;
 	ebook: number;
 	newsletter: number;
+	sent_last24: number;
+	busiest_address_sends: number;
 }
 
 interface OrderRow {
@@ -64,7 +73,9 @@ export async function loadShopStats(): Promise<ShopStats> {
 				count(*) FILTER (WHERE created_at > now() - interval '7 days')::int  AS last7,
 				count(*) FILTER (WHERE created_at > now() - interval '30 days')::int AS last30,
 				count(*) FILTER (WHERE lead_type = 'ebook')::int      AS ebook,
-				count(*) FILTER (WHERE lead_type = 'newsletter')::int AS newsletter
+				count(*) FILTER (WHERE lead_type = 'newsletter')::int AS newsletter,
+				count(*) FILTER (WHERE last_send_at > now() - interval '1 day')::int AS sent_last24,
+				coalesce(max(send_count), 0)::int AS busiest_address_sends
 			FROM shop_leads
 		` as unknown as Promise<CountRow[]>,
 		sql`
@@ -104,6 +115,8 @@ export async function loadShopStats(): Promise<ShopStats> {
 			ebook: lead?.ebook ?? 0,
 			newsletter: lead?.newsletter ?? 0,
 			topSources: sourceRows ?? [],
+			sentLast24: lead?.sent_last24 ?? 0,
+			busiestAddressSends: lead?.busiest_address_sends ?? 0,
 		},
 		orders: {
 			total: order?.total ?? 0,

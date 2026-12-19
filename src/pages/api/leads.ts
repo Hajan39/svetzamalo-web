@@ -1,9 +1,11 @@
 import type { APIRoute } from "astro";
 import { z } from "zod";
-import { db, isDbConfigured } from "@/lib/db";
+import { isDbConfigured } from "@/lib/db";
 import { isMailConfigured, sendFreeEbookEmail, sendSampleChapterEmail } from "@/lib/mail";
 import { isFreeEbookLive } from "@/lib/shopConfig";
 import { isHoneypotTripped, isRateLimited } from "@/lib/spamGuard";
+import { isRateLimitedDurable } from "@/lib/durableRateLimit";
+import { recordLeadAndClaimSend } from "@/lib/leadDelivery";
 
 const leadSchema = z.object({
 	email: z.email(),
@@ -38,7 +40,12 @@ export const POST: APIRoute = async ({ request, redirect }) => {
 		return redirect("/book/success?lead=ebook", 303);
 	}
 
-	if (isRateLimited(request, "leads")) {
+	// In-memory first because it is free, then the durable one, which is what
+	// actually holds across cold starts and instances.
+	if (
+		isRateLimited(request, "leads") ||
+		(await isRateLimitedDurable(request, "leads", 5))
+	) {
 		return new Response(JSON.stringify({ error: "rate_limited" }), {
 			status: 429,
 		});
@@ -70,12 +77,17 @@ export const POST: APIRoute = async ({ request, redirect }) => {
 		});
 	}
 
+	const wantsMail = wantsEbook || leadType === "sample";
+
+	let outcome;
 	try {
-		await db()`
-			INSERT INTO shop_leads (email, lead_type, source, locale, next_send_at)
-			VALUES (${email}, ${leadType}, ${source ?? null}, 'cs', CASE WHEN ${leadType} IN ('ebook', 'sample') THEN now() + interval '2 days' END)
-			ON CONFLICT (lower(email), lead_type) DO NOTHING
-		`;
+		outcome = await recordLeadAndClaimSend({
+			email,
+			leadType,
+			source: source ?? null,
+			locale: "cs",
+			wantsMail: wantsMail && isMailConfigured(),
+		});
 	} catch (error) {
 		console.error("[leads] insert failed:", error);
 		return new Response(JSON.stringify({ error: "lead_persistence_failed" }), {
@@ -83,12 +95,16 @@ export const POST: APIRoute = async ({ request, redirect }) => {
 		});
 	}
 
-
-	if (wantsEbook && isMailConfigured()) {
-		await sendFreeEbookEmail(email);
-	}
-	if (leadType === "sample" && isMailConfigured()) {
-		await sendSampleChapterEmail(email);
+	// The mail goes out only when the statement above claimed the right to send
+	// it. Before, the row was deduplicated but the mail was not, so the same
+	// address submitted repeatedly sent repeatedly.
+	if (outcome.send) {
+		if (wantsEbook) await sendFreeEbookEmail(email);
+		else if (leadType === "sample") await sendSampleChapterEmail(email);
+	} else if (outcome.reason === "daily_quota") {
+		console.warn(
+			"[leads] daily send limit reached, lead stored without a mail",
+		);
 	}
 
 	if (wantsJson(request)) return Response.json({ status: "accepted" });

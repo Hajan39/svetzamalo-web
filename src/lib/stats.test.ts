@@ -10,6 +10,8 @@ function stats(ebookLeads: number, paidOrders: number): ShopStats {
 			ebook: ebookLeads,
 			newsletter: 0,
 			topSources: [],
+			sentLast24: 0,
+			busiestAddressSends: 0,
 		},
 		orders: {
 			total: paidOrders,
