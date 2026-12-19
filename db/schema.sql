@@ -116,3 +116,44 @@ CREATE TABLE IF NOT EXISTS shop_affiliate_clicks (
 
 CREATE INDEX IF NOT EXISTS shop_affiliate_clicks_slug_idx
   ON shop_affiliate_clicks (slug, created_at DESC);
+
+-- Abuse guards for the public lead form.
+--
+-- The form posts to a public endpoint, so a bot can call it directly and never
+-- sees the honeypot. Deduplicating the row was not enough: the mail went out on
+-- every submission, so one address submitted repeatedly burned the whole
+-- Resend quota while leaving a single row behind.
+--
+-- send_count and last_send_at move that budget onto the row itself, so the
+-- decision to send can be made in the same statement that writes the lead.
+ALTER TABLE shop_leads ADD COLUMN IF NOT EXISTS send_count  INTEGER     NOT NULL DEFAULT 0;
+ALTER TABLE shop_leads ADD COLUMN IF NOT EXISTS last_send_at TIMESTAMPTZ;
+
+-- Existing rows have had their ebook sent once already.
+UPDATE shop_leads SET send_count = 1, last_send_at = created_at
+WHERE send_count = 0 AND lead_type IN ('ebook', 'sample');
+
+-- Durable rate limiting. The in-memory limiter only ever saw requests that hit
+-- the same warm serverless instance and reset on every cold start, which is
+-- why a sustained bot walked straight through it.
+CREATE TABLE IF NOT EXISTS shop_rate_limit (
+  bucket       TEXT        NOT NULL,
+  client       TEXT        NOT NULL,
+  window_start TIMESTAMPTZ NOT NULL DEFAULT now(),
+  hits         INTEGER     NOT NULL DEFAULT 1,
+  PRIMARY KEY (bucket, client)
+);
+
+CREATE INDEX IF NOT EXISTS shop_rate_limit_window_idx ON shop_rate_limit (window_start);
+
+-- Set when the reader opens the download link from the first mail. The
+-- follow-up sequence only goes to confirmed leads: the form takes any address
+-- anyone types, so without this a bot (or a typo) signs a stranger up for four
+-- marketing mails they never asked for.
+ALTER TABLE shop_leads ADD COLUMN IF NOT EXISTS confirmed_at TIMESTAMPTZ;
+
+-- Leads from before this column existed are left unconfirmed on purpose, since
+-- they include whatever the bot submitted. To keep the sequence running for
+-- the genuine ones, confirm everything older than the incident by hand:
+--   UPDATE shop_leads SET confirmed_at = created_at
+--   WHERE confirmed_at IS NULL AND created_at < '2026-12-17';

@@ -1,4 +1,6 @@
 import type { APIRoute } from "astro";
+import { withSchema } from "@/lib/schemaGuard";
+import { pruneRateLimits } from "@/lib/durableRateLimit";
 import { db, isDbConfigured, type LeadRow } from "@/lib/db";
 import {
 	daysUntilFollowing,
@@ -25,10 +27,13 @@ export const GET: APIRoute = async ({ request }) => {
 	if (!isMailConfigured()) return Response.json({ error: "no_mail" }, { status: 503 });
 
 	const sql = db();
-	const due = (await sql`
+	const due = (await withSchema(() => sql`
 		SELECT l.* FROM shop_leads l
 		WHERE l.lead_type IN ('ebook', 'sample')
 		  AND l.unsubscribed_at IS NULL
+		  -- Only people who opened the download link. The form accepts any
+		  -- address, so an unconfirmed one may belong to someone who never asked.
+		  AND l.confirmed_at IS NOT NULL
 		  AND l.next_send_at IS NOT NULL
 		  AND l.next_send_at <= now()
 		  AND NOT EXISTS (
@@ -37,7 +42,7 @@ export const GET: APIRoute = async ({ request }) => {
 		  )
 		ORDER BY l.next_send_at
 		LIMIT ${BATCH}
-	`) as unknown as LeadRow[];
+	`)) as unknown as LeadRow[];
 
 	let sent = 0;
 	let finished = 0;
@@ -74,6 +79,10 @@ export const GET: APIRoute = async ({ request }) => {
 		sent++;
 	}
 
-	console.log(`[lead-sequence] due=${due.length} sent=${sent} finished=${finished} failed=${failed}`);
-	return Response.json({ due: due.length, sent, finished, failed });
+	// Piggybacks on the daily run rather than adding a cron: expired windows are
+	// dead weight and nothing depends on them going away promptly.
+	const pruned = await pruneRateLimits();
+
+	console.log(`[lead-sequence] due=${due.length} sent=${sent} finished=${finished} failed=${failed} pruned=${pruned}`);
+	return Response.json({ due: due.length, sent, finished, failed, pruned });
 };

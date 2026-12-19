@@ -62,10 +62,14 @@ describe("isCrossSitePost", () => {
 		expect(isCrossSitePost(request, url)).toBe(false);
 	});
 
-	it("ignores JSON POSTs, which a form cannot forge cross-site", () => {
-		const { request, url } = post("/api/leads", {
+	it("holds JSON POSTs to the same rule, so a direct API call needs a matching origin", () => {
+		const bare = post("/api/leads", { "content-type": "application/json" });
+		expect(isCrossSitePost(bare.request, bare.url)).toBe(true);
+
+		const own = post("/api/leads", {
 			"content-type": "application/json",
+			origin: "https://svetzamalo.cz",
 		});
-		expect(isCrossSitePost(request, url)).toBe(false);
+		expect(isCrossSitePost(own.request, own.url)).toBe(false);
 	});
 });

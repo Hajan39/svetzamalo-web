@@ -22,6 +22,7 @@ import {
 import { runReadinessChecks, type Check } from "@/lib/readiness";
 import { conversionRate, loadShopStats, type ShopStats } from "@/lib/stats";
 import { isRateLimited } from "@/lib/spamGuard";
+import { isOverBudget, isRateLimitedDurable } from "@/lib/durableRateLimit";
 import { isPaidBookFileExposed, SHOP } from "@/lib/shopConfig";
 
 let notice = "";
@@ -53,11 +54,20 @@ if (Astro.request.method === "POST") {
 	if (action === "request-link") {
 		const email = String(form.get("email") || "").trim();
 		// Rate limited because this endpoint sends mail to a third party.
-		if (isRateLimited(Astro.request, "admin-login")) {
+		if (
+			isRateLimited(Astro.request, "admin-login") ||
+			(await isRateLimitedDurable(Astro.request, "admin-login", 5))
+		) {
 			notice = "Příliš mnoho pokusů. Zkus to za chvíli.";
 			noticeKind = "error";
 		} else {
-			if (isEmailLoginAvailable() && isAllowedAdminEmail(email)) {
+			// The shared budget caps what this form can mail in total, whoever
+			// asks and from however many addresses.
+			if (
+				isEmailLoginAvailable() &&
+				isAllowedAdminEmail(email) &&
+				!(await isOverBudget("admin-link-mail", "*", 5))
+			) {
 				try {
 					const token = await createLoginToken(email);
 					await sendAdminLoginEmail(
@@ -74,7 +84,14 @@ if (Astro.request.method === "POST") {
 				"Pokud adresa patří správci, poslali jsme na ni přihlašovací odkaz.";
 		}
 	} else if (action === "login") {
-		if (isRateLimited(Astro.request, "admin-login")) {
+		// Per address and in total: a password guessed from a thousand addresses
+		// is still one password being guessed. The in-memory limiter alone reset
+		// on every cold start, which left the fallback password open to it.
+		if (
+			isRateLimited(Astro.request, "admin-login") ||
+			(await isRateLimitedDurable(Astro.request, "admin-login", 5)) ||
+			(await isOverBudget("admin-password", "*", 20))
+		) {
 			notice = "Příliš mnoho pokusů. Zkus to za chvíli.";
 			noticeKind = "error";
 		} else if (await verifyPassword(String(form.get("password") || ""))) {
@@ -365,6 +382,10 @@ const statusLabels: Record<string, string> = {
                 <ul>
                   <li>{stats.leads.last7} za 7 dní · {stats.leads.last30} za 30 dní</li>
                   <li>{stats.leads.ebook} pro ebook · {stats.leads.newsletter} newsletter</li>
+                  <li class:list={[stats.leads.sentLast24 > 50 && "admin-warn-text"]}>
+                    {stats.leads.sentLast24} odeslaných e-mailů za 24 h
+                    {stats.leads.busiestAddressSends > 1 && `, nejvíc na jednu adresu ${stats.leads.busiestAddressSends}x`}
+                  </li>
                 </ul>
               </div>
 
@@ -658,6 +679,7 @@ const statusLabels: Record<string, string> = {
   .admin-inline-form { margin: 0; }
   .admin-small-btn { min-height: 2.1rem; padding: 0.3rem 0.75rem; font-size: 0.82rem; }
   .admin-h2 { margin-top: 1rem; }
+  .admin-warn-text { color: #8a1f1f; font-weight: 700; }
 
   @media (max-width: 760px) {
     .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
