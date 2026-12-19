@@ -13,7 +13,7 @@ interface TurnstileApi {
 			action?: string;
 			appearance?: "always" | "execute" | "interaction-only";
 			callback: (token: string) => void;
-			"error-callback"?: () => void;
+			"error-callback"?: (code?: string) => void;
 			"timeout-callback"?: () => void;
 		},
 	): string;
@@ -95,7 +95,14 @@ export async function getTurnstileToken(
 						}
 					}, 0);
 				}),
-			"error-callback": () => finish(() => reject(new Error("turnstile error"))),
+			// Cloudflare's code says why: 110200 is a hostname the widget is not
+			// configured for, 300xxx and 600xxx are a challenge that did not pass.
+			// Logged because from the outside every failure looks the same.
+			"error-callback": (code) =>
+				finish(() => {
+					console.warn(`[turnstile] error ${code ?? "unknown"}`);
+					reject(new Error(`turnstile error ${code ?? "unknown"}`));
+				}),
 			"timeout-callback": () => finish(() => reject(new Error("turnstile timeout"))),
 		});
 	});
