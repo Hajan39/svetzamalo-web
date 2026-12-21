@@ -24,7 +24,10 @@ npm run dev
 refuses orders and leads; without `RESEND_API_KEY` orders are stored but no mail goes out and the
 download link has to be copied from `/admin`.
 
-Run `db/schema.sql` once in the Neon SQL editor before the first order.
+Run `db/schema.sql` once in the Neon SQL editor before the first order. Later additions to the schema
+do not need a manual step: the first query that meets a missing column or table applies the additive
+part itself (`src/lib/schemaGuard.ts`). `db/schema.sql` stays the source of truth, and a test keeps
+the two in step.
 
 ## Shop flow
 
@@ -57,3 +60,17 @@ npm run check   # astro check
 npm test        # vitest
 npm run build
 ```
+
+The same three run in GitHub Actions as the `verify` job, on every pull request and on every push to
+`main`.
+
+## Deploying
+
+Vercel builds every push to `main`, but the build is not put on the production domains until `verify`
+has passed on that commit. This is a Deployment Check on the Vercel project (Settings, Build and
+Deployment, Deployment Checks) that reads the GitHub check named `verify`. If the job is renamed in
+`.github/workflows/ci.yml`, the check has to be updated to match, or production stops receiving
+deployments.
+
+A deployment held back by a failing check can be released by hand with Force Promote on its page in
+Vercel. That skips the tests, so it is for emergencies.
