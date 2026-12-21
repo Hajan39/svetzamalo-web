@@ -3,6 +3,7 @@ import {
 	isPasswordLoginAvailable,
 } from "./adminAuth";
 import { isTurnstileEnabled } from "./turnstile";
+import { forwardTargets } from "./inboundForward";
 import { db, isDbConfigured } from "./db";
 import { isMailConfigured } from "./mail";
 import {
@@ -198,6 +199,26 @@ function checkTurnstile(): Check {
 	};
 }
 
+function checkInboundForwarding(): Check {
+	const label = "Přeposílání příchozí pošty";
+	const secret = Boolean((import.meta.env.RESEND_WEBHOOK_SECRET || "").trim());
+	const targets = forwardTargets();
+	const site = (import.meta.env.SITE_URL || "https://svetzamalo.cz").replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/.*$/, "");
+	const usable = targets.filter((target) => !target.endsWith(`@${site}`));
+
+	if (!secret) {
+		return { label, state: "warn", detail: "Vypnuto: chybí RESEND_WEBHOOK_SECRET. Pošta na doménu zůstává jen v Resendu." };
+	}
+	if (usable.length === 0) {
+		return {
+			label,
+			state: "fail",
+			detail: "Není kam přeposílat: nastav INBOUND_FORWARD_TO nebo ADMIN_EMAILS na adresu mimo vlastní doménu.",
+		};
+	}
+	return { label, state: "ok", detail: `Zapnuto, přeposílá se na ${usable.length} adresu(y).` };
+}
+
 export async function runReadinessChecks(): Promise<Check[]> {
 	const [database, paidBookFile] = await Promise.all([
 		checkDatabase(),
@@ -267,6 +288,7 @@ export async function runReadinessChecks(): Promise<Check[]> {
 		comgate,
 		checkComgateCredentials(),
 		checkTurnstile(),
+		checkInboundForwarding(),
 	];
 
 

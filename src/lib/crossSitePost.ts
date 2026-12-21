@@ -10,7 +10,13 @@
 // verifies the shop secret and re-checks the payment against the gateway.
 // One-click unsubscribe is a server-to-server POST from the mail provider,
 // exactly like the payment webhook: no Origin header, not a CSRF.
-export const ORIGIN_CHECK_EXEMPT = ["/api/comgate/callback", "/api/unsubscribe"];
+// The inbound-mail webhook is the same kind of caller, authenticated by its
+// Svix signature.
+export const ORIGIN_CHECK_EXEMPT = [
+	"/api/comgate/callback",
+	"/api/unsubscribe",
+	"/api/resend/inbound",
+];
 
 /**
  * True when a POST looks like it came from another site. A browser form POST

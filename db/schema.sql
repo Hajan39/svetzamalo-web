@@ -157,3 +157,11 @@ ALTER TABLE shop_leads ADD COLUMN IF NOT EXISTS confirmed_at TIMESTAMPTZ;
 -- the genuine ones, confirm everything older than the incident by hand:
 --   UPDATE shop_leads SET confirmed_at = created_at
 --   WHERE confirmed_at IS NULL AND created_at < '2026-12-17';
+
+-- Mail received on the domain and forwarded to the owner. One row per message:
+-- webhooks are retried, and the insert is what makes sure a retry does not send
+-- a second copy.
+CREATE TABLE IF NOT EXISTS shop_inbound_forwards (
+  email_id   TEXT        PRIMARY KEY,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
