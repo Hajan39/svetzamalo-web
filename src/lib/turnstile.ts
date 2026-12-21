@@ -25,6 +25,9 @@ const VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 /** The action the lead form's widget is rendered with, and the only one accepted here. */
 export const LEAD_ACTION = "lead";
 
+/** The action for the shop checkout. A lead token must not buy an order. */
+export const SHOP_ORDER_ACTION = "shop_order";
+
 /**
  * Hostnames a token may have been issued on. A token solved on someone else's
  * page with this site key must not pass here, so the hostname Cloudflare

@@ -1,0 +1,184 @@
+---
+import { ADMIN_COOKIE, isAuthenticated } from "@/lib/adminAuth";
+import {
+	db,
+	isDbConfigured,
+	type OrderItemRow,
+	type OrderRow,
+} from "@/lib/db";
+import { getPaidBookTitle } from "@/lib/bookConfig";
+import { withSchema } from "@/lib/schemaGuard";
+import { SHOP } from "@/lib/shopConfig";
+
+export const prerender = false;
+
+// A printable sales document for one order: what was sold, to whom, for how
+// much and by whom. It is generated from the order as stored, so reprinting it
+// a year later says the same thing whatever the catalogue says by then.
+if (!(await isAuthenticated(Astro.cookies.get(ADMIN_COOKIE)?.value))) {
+	return Astro.redirect("/admin", 303);
+}
+
+const orderId = Number(Astro.url.searchParams.get("order"));
+let order: OrderRow | undefined;
+let items: OrderItemRow[] = [];
+
+if (Number.isInteger(orderId) && orderId > 0 && isDbConfigured()) {
+	const rows = (await withSchema(() => db()`
+		SELECT * FROM shop_orders WHERE id = ${orderId} LIMIT 1
+	`)) as unknown as OrderRow[];
+	order = rows[0];
+	if (order) {
+		items = (await withSchema(() => db()`
+			SELECT * FROM shop_order_items WHERE order_id = ${orderId} ORDER BY id
+		`)) as unknown as OrderItemRow[];
+	}
+}
+
+if (!order) {
+	return new Response("Objednávka nenalezena.", {
+		status: 404,
+		headers: { "Content-Type": "text/plain; charset=utf-8" },
+	});
+}
+
+const money = (minor: number) =>
+	new Intl.NumberFormat("cs-CZ", {
+		style: "currency",
+		currency: order.currency || "CZK",
+		minimumFractionDigits: 2,
+	}).format(minor / 100);
+
+const date = (value: string | null) =>
+	value
+		? new Intl.DateTimeFormat("cs-CZ", {
+				dateStyle: "medium",
+				timeZone: "Europe/Prague",
+			}).format(new Date(value))
+		: "";
+
+// An ebook order has no item rows; its single line is the book itself.
+const lines =
+	items.length > 0
+		? items.map((item) => ({
+				label: `${item.title} (${item.variant_label})`,
+				quantity: item.quantity,
+				unitMinor: item.unit_minor,
+				totalMinor: item.unit_minor * item.quantity,
+			}))
+		: [
+				{
+					label: `${getPaidBookTitle()} (elektronická kniha)`,
+					quantity: 1,
+					unitMinor: order.amount_minor,
+					totalMinor: order.amount_minor,
+				},
+			];
+
+const shippingMinor = order.shipping_minor || 0;
+const buyerAddress = [
+	order.address_street,
+	[order.address_zip, order.address_city].filter(Boolean).join(" "),
+]
+	.filter(Boolean)
+	.join(", ");
+const paid = order.status === "paid";
+const paymentLabel =
+	order.payment_method === "comgate" ? "Kartou online (Comgate)" : "Bankovním převodem";
+---
+
+<!doctype html>
+<html lang="cs">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="robots" content="noindex, nofollow" />
+		<title>Doklad {order.variable_symbol}</title>
+		<style>
+			body { margin: 0; background: #f3f5f7; color: #1b2733; font: 14px/1.5 Helvetica, Arial, sans-serif; }
+			.sheet { max-width: 760px; margin: 24px auto; padding: 40px; background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }
+			h1 { margin: 0 0 4px; font-size: 22px; }
+			.muted { color: #5a6b7b; }
+			.parties { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 28px 0; }
+			.parties h2 { margin: 0 0 6px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #5a6b7b; }
+			table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+			th, td { padding: 8px 6px; border-bottom: 1px solid #dde5ec; text-align: left; vertical-align: top; }
+			th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: #5a6b7b; }
+			.num { text-align: right; white-space: nowrap; }
+			.total td { border-bottom: 0; font-size: 17px; font-weight: 700; }
+			.meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 24px; }
+			.meta div span { display: block; font-size: 12px; color: #5a6b7b; }
+			.note { margin-top: 28px; font-size: 12px; color: #5a6b7b; }
+			.actions { max-width: 760px; margin: 16px auto 0; padding: 0 40px; }
+			.actions button { padding: 8px 16px; font: inherit; cursor: pointer; }
+			@media print {
+				body { background: #fff; }
+				.sheet { margin: 0; padding: 0; box-shadow: none; max-width: none; }
+				.actions { display: none; }
+			}
+		</style>
+	</head>
+	<body>
+		<div class="actions"><button type="button" onclick="window.print()">Vytisknout nebo uložit jako PDF</button></div>
+		<div class="sheet">
+			<h1>Doklad o prodeji č. {order.variable_symbol}</h1>
+			<p class="muted">{paid ? "Uhrazeno" : "Neuhrazeno, čeká na platbu"}</p>
+
+			<div class="parties">
+				<div>
+					<h2>Prodávající</h2>
+					<strong>{SHOP.sellerName}</strong><br />
+					{SHOP.sellerAddress && <>{SHOP.sellerAddress}<br /></>}
+					IČO: {SHOP.sellerIco}<br />
+					{SHOP.contactEmail}<br />
+					Neplátce DPH
+				</div>
+				<div>
+					<h2>Kupující</h2>
+					<strong>{order.full_name || order.email}</strong><br />
+					{buyerAddress && <>{buyerAddress}<br /></>}
+					{order.email}
+				</div>
+			</div>
+
+			<table>
+				<thead>
+					<tr><th>Položka</th><th class="num">Počet</th><th class="num">Cena za kus</th><th class="num">Celkem</th></tr>
+				</thead>
+				<tbody>
+					{lines.map((line) => (
+						<tr>
+							<td>{line.label}</td>
+							<td class="num">{line.quantity}</td>
+							<td class="num">{money(line.unitMinor)}</td>
+							<td class="num">{money(line.totalMinor)}</td>
+						</tr>
+					))}
+					{shippingMinor > 0 && (
+						<tr>
+							<td>Doprava</td>
+							<td class="num">1</td>
+							<td class="num">{money(shippingMinor)}</td>
+							<td class="num">{money(shippingMinor)}</td>
+						</tr>
+					)}
+					<tr class="total">
+						<td colspan="3">Celkem k úhradě</td>
+						<td class="num">{money(order.amount_minor)}</td>
+					</tr>
+				</tbody>
+			</table>
+
+			<div class="meta">
+				<div><span>Datum vystavení</span>{date(order.created_at)}</div>
+				<div><span>Datum úhrady</span>{date(order.paid_at) || "neuhrazeno"}</div>
+				<div><span>Způsob platby</span>{paymentLabel}</div>
+				<div><span>Variabilní symbol</span>{order.variable_symbol}</div>
+				{order.shipped_at && <div><span>Odesláno</span>{date(order.shipped_at)}</div>}
+				{order.tracking_number && <div><span>Číslo zásilky</span>{order.tracking_number}</div>}
+			</div>
+
+			<p class="note">Ceny jsou konečné. Doklad byl vystaven elektronicky.</p>
+		</div>
+	</body>
+</html>

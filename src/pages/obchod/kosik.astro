@@ -12,8 +12,13 @@ import {
   requiresPickupPoint,
   requiresPostalAddress,
 } from '@/lib/cart';
-import { isBookGatewayEnabled } from '@/lib/paymentGateway';
-import { isPickupPointAvailable, SHOP } from '@/lib/shopConfig';
+import {
+  isPickupPointAvailable,
+  isShopBankTransferLive,
+  isShopCardPaymentLive,
+  SHOP,
+} from '@/lib/shopConfig';
+import { SHOP_ORDER_ACTION, turnstileSiteKey } from '@/lib/turnstile';
 import { translations } from '@/i18n/translations';
 import { getLocaleFromAstro, withLocalePath } from '@/lib/i18n';
 
@@ -36,7 +41,11 @@ const pickupUsable = isPickupPointAvailable();
 const methods = enabledShippingMethods(siteConfig).filter(
   (method) => pickupUsable || !requiresPickupPoint(method.code),
 );
-const gatewayEnabled = isBookGatewayEnabled(siteConfig);
+// The same two questions the order endpoint asks, so a button is never shown
+// for a payment the server would refuse.
+const cardEnabled = isShopCardPaymentLive();
+const transferEnabled = isShopBankTransferLive();
+const siteKey = turnstileSiteKey();
 const freeOver = siteConfig?.shippingFreeOverCzk;
 
 // The catalogue the cart script prices against. Server-rendered so the page
@@ -163,13 +172,26 @@ const shippingData = methods.map((method) => ({
 
         <HoneypotField id="shop-website" />
 
+        <div class="lead-turnstile" data-turnstile-slot data-sitekey={siteKey || undefined} data-action={SHOP_ORDER_ACTION}></div>
+
         <p class="checkout-error" data-checkout-error role="alert" hidden></p>
 
+        <p class="checkout-consent">
+          {text.consentBefore}
+          <a href={withLocalePath('/terms', locale)} target="_blank" rel="noopener">{text.consentTerms}</a>,
+          <a href={withLocalePath('/reklamace', locale)} target="_blank" rel="noopener">{text.consentReturns}</a>
+          {text.consentAnd}
+          <a href={withLocalePath('/privacy', locale)} target="_blank" rel="noopener">{text.consentPrivacy}</a>.
+        </p>
+
         <div class="checkout-actions">
-          {gatewayEnabled && (
+          {cardEnabled && (
             <button type="submit" class="btn-primary" data-pay="comgate">{text.payByCard}</button>
           )}
-          <button type="submit" class="btn-secondary" data-pay="bank_transfer">{text.payByTransfer}</button>
+          {transferEnabled && (
+            <button type="submit" class="btn-secondary" data-pay="bank_transfer">{text.payByTransfer}</button>
+          )}
+          {!cardEnabled && !transferEnabled && <p class="shop-notice" role="status">{text.closed}</p>}
         </div>
       </div>
     </form>

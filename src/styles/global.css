@@ -2520,3 +2520,15 @@ header.sticky {
   gap: 0.75rem;
   margin-top: 1.25rem;
 }
+
+.checkout-consent {
+  margin: 1rem 0 0;
+  color: var(--foreground-muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+
+.checkout-consent a {
+  color: var(--primary);
+  text-decoration: underline;
+}

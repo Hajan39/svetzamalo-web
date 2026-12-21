@@ -38,6 +38,8 @@ export const SHOP = {
 
 	sellerName: env("SELLER_NAME", "Jan Hanč"),
 	sellerIco: env("SELLER_ICO", "06328229"),
+	/** Registered seat, as printed on sales documents and in the terms. */
+	sellerAddress: env("SELLER_ADDRESS", "Ústecká 94, 403 32 Povrly"),
 	/** Public profiles; empty string hides the link. */
 	social: {
 		instagram: env("SOCIAL_INSTAGRAM", "https://www.instagram.com/svetzamalo/"),
@@ -95,6 +97,19 @@ export function isBankTransferLive(): boolean {
 			(SHOP.bankAccount || SHOP.bankIban) &&
 			priceMinor() > 0,
 	);
+}
+
+/**
+ * Whether goods can be paid by transfer and by card. The ebook's versions of
+ * these also require the book file to be configured, which has nothing to do
+ * with posting a parcel, so the shop asks only for what it needs.
+ */
+export function isShopBankTransferLive(): boolean {
+	return Boolean(SHOP.bankAccount || SHOP.bankIban);
+}
+
+export function isShopCardPaymentLive(): boolean {
+	return Boolean(SHOP.comgateMerchant && SHOP.comgateSecret);
 }
 
 /** Pickup-point delivery needs the widget; address delivery does not. */

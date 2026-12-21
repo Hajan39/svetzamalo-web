@@ -38,6 +38,33 @@ const ADDITIVE_STATEMENTS = [
 		created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 	)`,
 	`ALTER TABLE shop_inbound_forwards ADD COLUMN IF NOT EXISTS forwarded_at TIMESTAMPTZ`,
+	// Physical goods: an order gains a kind, an address and a carrier, and its
+	// lines live in their own table.
+	`ALTER TABLE shop_orders ADD COLUMN IF NOT EXISTS order_kind TEXT NOT NULL DEFAULT 'digital'`,
+	`ALTER TABLE shop_orders ADD COLUMN IF NOT EXISTS shipping_minor INTEGER NOT NULL DEFAULT 0`,
+	`ALTER TABLE shop_orders ADD COLUMN IF NOT EXISTS shipping_method TEXT`,
+	`ALTER TABLE shop_orders ADD COLUMN IF NOT EXISTS shipping_point_id TEXT`,
+	`ALTER TABLE shop_orders ADD COLUMN IF NOT EXISTS shipping_point_name TEXT`,
+	`ALTER TABLE shop_orders ADD COLUMN IF NOT EXISTS address_street TEXT`,
+	`ALTER TABLE shop_orders ADD COLUMN IF NOT EXISTS address_city TEXT`,
+	`ALTER TABLE shop_orders ADD COLUMN IF NOT EXISTS address_zip TEXT`,
+	`ALTER TABLE shop_orders ADD COLUMN IF NOT EXISTS address_country TEXT NOT NULL DEFAULT 'CZ'`,
+	`ALTER TABLE shop_orders ADD COLUMN IF NOT EXISTS phone TEXT`,
+	`ALTER TABLE shop_orders ADD COLUMN IF NOT EXISTS shipped_at TIMESTAMPTZ`,
+	`ALTER TABLE shop_orders ADD COLUMN IF NOT EXISTS tracking_number TEXT`,
+	`CREATE INDEX IF NOT EXISTS shop_orders_kind_idx ON shop_orders (order_kind, status, created_at DESC)`,
+	`CREATE TABLE IF NOT EXISTS shop_order_items (
+		id BIGSERIAL PRIMARY KEY,
+		order_id BIGINT NOT NULL REFERENCES shop_orders (id) ON DELETE CASCADE,
+		product_slug TEXT NOT NULL,
+		variant_sku TEXT NOT NULL,
+		title TEXT NOT NULL,
+		variant_label TEXT NOT NULL,
+		unit_minor INTEGER NOT NULL,
+		quantity INTEGER NOT NULL CHECK (quantity > 0),
+		created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+	)`,
+	`CREATE INDEX IF NOT EXISTS shop_order_items_order_idx ON shop_order_items (order_id)`,
 ];
 
 /** The driver only takes tagged templates; this is a parameterless one. */

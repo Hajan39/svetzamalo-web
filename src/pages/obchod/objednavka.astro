@@ -1,9 +1,12 @@
 ---
+import QRCode from 'qrcode';
 import Layout from '@/layouts/Layout.astro';
+import { buildBankTransferDetails } from '@/lib/bankTransfer';
 import { db, isDbConfigured, type OrderItemRow, type OrderRow } from '@/lib/db';
 import { formatCzk } from '@/lib/cart';
 import { SHOP } from '@/lib/shopConfig';
 import { isRateLimited } from '@/lib/spamGuard';
+import { withSchema } from '@/lib/schemaGuard';
 import { translations } from '@/i18n/translations';
 import { getLocaleFromAstro, withLocalePath } from '@/lib/i18n';
 
@@ -30,11 +33,11 @@ const throttled = isRateLimited(Astro.request, 'shop-order-page', 30);
 if (variableSymbol && !throttled && isDbConfigured()) {
   try {
     const sql = db();
-    const rows = (await sql`
+    const rows = (await withSchema(() => sql`
       SELECT * FROM shop_orders
       WHERE variable_symbol = ${variableSymbol} AND order_kind = 'physical'
       LIMIT 1
-    `) as unknown as OrderRow[];
+    `)) as unknown as OrderRow[];
     order = rows[0];
     if (order) {
       items = (await sql`
@@ -50,6 +53,29 @@ const cancelled = status === 'cancelled';
 const pending = status === 'pending';
 const awaitingTransfer = order?.payment_method === 'bank_transfer' && order?.status === 'pending';
 const itemsMinor = order ? order.amount_minor - order.shipping_minor : 0;
+
+// A payment QR code (the Czech SPAYD format) carries the account, the amount and
+// the variable symbol, so nobody has to retype them. Rendered here as inline
+// SVG: the account never leaves for a third-party image service.
+const transferDetails =
+  order && awaitingTransfer
+    ? buildBankTransferDetails(
+        {
+          accountNumber: SHOP.bankAccount,
+          bankCode: SHOP.bankCode,
+          iban: SHOP.bankIban,
+          bic: SHOP.bankBic,
+          accountName: SHOP.bankAccountName,
+          amount: (order.amount_minor / 100).toFixed(2),
+          currency: order.currency || 'CZK',
+          message: `Objednavka ${order.variable_symbol}`,
+        },
+        order.variable_symbol,
+      )
+    : null;
+const qrSvg = transferDetails?.spaydPayload
+  ? await QRCode.toString(transferDetails.spaydPayload, { type: 'svg', margin: 1, width: 180 })
+  : null;
 ---
 
 <Layout title={text.successTitle} description={text.cartDescription} noindex>
@@ -140,6 +166,11 @@ const itemsMinor = order ? order.amount_minor - order.shipping_minor : 0;
                 </div>
               )}
             </dl>
+            {qrSvg && (
+              <div class="mt-4 flex justify-center">
+                <div class="h-[180px] w-[180px] rounded-lg bg-white" role="img" aria-label={bookText.qrAlt} set:html={qrSvg} />
+              </div>
+            )}
           </div>
         )}
       </div>

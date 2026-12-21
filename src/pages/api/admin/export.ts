@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { toCsv } from "@/lib/csv";
+import { withSchema } from "@/lib/schemaGuard";
 import { ADMIN_COOKIE, isAuthenticated } from "@/lib/adminAuth";
 import { db, isDbConfigured, type LeadRow, type OrderRow } from "@/lib/db";
 
@@ -19,7 +20,7 @@ export const GET: APIRoute = async ({ url, cookies }) => {
 	if (type === "shipping") {
 		// One row per order, with the items flattened into a single cell: this is
 		// the sheet you print from when packing, not an accounting export.
-		const rows = (await db()`
+		const rows = (await withSchema(() => db()`
 			SELECT o.variable_symbol, o.created_at, o.paid_at, o.full_name, o.email,
 			       o.phone, o.shipping_method, o.shipping_point_id,
 			       o.shipping_point_name, o.address_street, o.address_city,
@@ -31,7 +32,7 @@ export const GET: APIRoute = async ({ url, cookies }) => {
 			WHERE o.order_kind = 'physical' AND o.status = 'paid'
 			GROUP BY o.id
 			ORDER BY o.paid_at DESC NULLS LAST
-		`) as unknown as Record<string, unknown>[];
+		`)) as unknown as Record<string, unknown>[];
 		csv = toCsv(rows, [
 			"variable_symbol",
 			"created_at",

@@ -217,6 +217,8 @@ export async function sendForwardedEmail(
 		console.warn("[mail] forward failed:", error);
 		return false;
 	}
+}
+
 /** Shared shape for the shop mails: a fresh order has priced lines, a stored one has rows. */
 interface ShopMailLine {
 	title: string;

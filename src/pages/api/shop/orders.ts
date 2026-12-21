@@ -11,8 +11,11 @@ import { isMailConfigured, sendShopOrderEmail } from "@/lib/mail";
 import { fetchSiteConfig } from "@/lib/content/api";
 import { isShopOpen } from "@/lib/cart";
 import { priceOrder, type PricedOrder } from "@/lib/shopOrder";
-import { isBankTransferLive, isComgateLive } from "@/lib/shopConfig";
+import { isShopBankTransferLive, isShopCardPaymentLive } from "@/lib/shopConfig";
 import { isHoneypotTripped, isRateLimited } from "@/lib/spamGuard";
+import { isRateLimitedDurable } from "@/lib/durableRateLimit";
+import { withSchema } from "@/lib/schemaGuard";
+import { isTurnstileEnabled, SHOP_ORDER_ACTION, verifyTurnstile } from "@/lib/turnstile";
 
 export const prerender = false;
 
@@ -47,7 +50,15 @@ function randomVariableSymbol(): string {
  * insert is unfulfillable, and worse, invisible. Neon over HTTP has no
  * interactive transaction, so the rollback is explicit.
  */
-async function insertOrder(
+function insertOrder(
+	input: z.infer<typeof bodySchema>,
+	priced: PricedOrder,
+): Promise<OrderRow> {
+	// A database that has never seen a parcel is upgraded on the first order.
+	return withSchema(() => insertOrderOnce(input, priced));
+}
+
+async function insertOrderOnce(
 	input: z.infer<typeof bodySchema>,
 	priced: PricedOrder,
 ): Promise<OrderRow> {
@@ -123,8 +134,28 @@ export const POST: APIRoute = async ({ request }) => {
 		// Looks like it worked, so the bot learns nothing. No order is created.
 		return Response.json({ status: "accepted" });
 	}
-	if (isRateLimited(request, "shop-orders")) {
+	// A bank-transfer order mails payment details to whatever address it was
+	// given, so this endpoint can spend the sending quota the way the lead form
+	// did. The durable limit holds across instances; Turnstile keeps scripts out.
+	if (
+		isRateLimited(request, "shop-orders") ||
+		(await isRateLimitedDurable(request, "shop-orders", 6))
+	) {
 		return Response.json({ error: "rate_limited" }, { status: 429 });
+	}
+
+	if (isTurnstileEnabled()) {
+		const verdict = await verifyTurnstile(
+			(raw as Record<string, unknown>)?.turnstileToken,
+			request,
+			SHOP_ORDER_ACTION,
+		);
+		if (verdict !== "ok") {
+			return Response.json(
+				{ error: verdict === "failed" ? "verification_failed" : "verification_unavailable" },
+				{ status: verdict === "failed" ? 403 : 503 },
+			);
+		}
 	}
 
 	const parsed = bodySchema.safeParse(raw);
@@ -145,10 +176,10 @@ export const POST: APIRoute = async ({ request }) => {
 	}
 
 	const useGateway = input.paymentMethod === "comgate";
-	if (useGateway && !isComgateLive()) {
+	if (useGateway && !isShopCardPaymentLive()) {
 		return Response.json({ error: "gateway_not_configured" }, { status: 503 });
 	}
-	if (!useGateway && !isBankTransferLive()) {
+	if (!useGateway && !isShopBankTransferLive()) {
 		return Response.json(
 			{ error: "bank_transfer_not_configured" },
 			{ status: 503 },

@@ -15,6 +15,7 @@ import {
 	removeFromCart,
 	setQuantity,
 } from "@/scripts/cartStore";
+import { getTurnstileToken } from "@/scripts/turnstile";
 
 interface CatalogueEntry {
 	sku: string;
@@ -274,6 +275,24 @@ form?.addEventListener("submit", async (event) => {
 	};
 
 	try {
+		// Same check as the lead forms, under its own action: a token solved for
+		// one of those must not be accepted for an order.
+		const slot = form.querySelector<HTMLElement>("[data-turnstile-slot]");
+		let turnstileToken = "";
+		if (slot?.dataset.sitekey) {
+			turnstileToken =
+				(await getTurnstileToken(
+					slot,
+					slot.dataset.sitekey,
+					slot.dataset.action || "shop_order",
+				).catch(() => null)) ?? "";
+			if (!turnstileToken) {
+				showError(copy.errorGeneric);
+				restore();
+				return;
+			}
+		}
+
 		const response = await fetch("/api/shop/orders", {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
@@ -290,6 +309,7 @@ form?.addEventListener("submit", async (event) => {
 				country: "CZ",
 				note: data.get("note") || "",
 				website: data.get("website") || "",
+				turnstileToken,
 				paymentMethod,
 				locale: copy.locale === "en" ? "en" : "cs",
 				items: readCart(),

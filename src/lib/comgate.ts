@@ -60,7 +60,9 @@ export async function createComgatePayment(input: CreatePaymentInput): Promise<{
 	transId: string;
 	redirectUrl: string;
 }> {
-	if (!isComgateLive()) {
+	// Credentials only. Whether the book file is configured is the ebook
+	// endpoint's question, asked there; a parcel order does not depend on it.
+	if (!SHOP.comgateMerchant || !SHOP.comgateSecret) {
 		throw new Error("Comgate is not configured");
 	}
 

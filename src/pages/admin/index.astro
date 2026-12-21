@@ -605,6 +605,7 @@ function deliveryAddress(order: OrderRow): string {
                         <button class="btn-primary admin-small-btn" type="submit">Zaplaceno</button>
                       )}
                     </form>
+                    <a class="admin-sub admin-link" href={`/admin/doklad?order=${order.id}`} target="_blank" rel="noopener">doklad</a>
                   </td>
                 </tr>
               ))}
@@ -670,6 +671,7 @@ function deliveryAddress(order: OrderRow): string {
                         <button class="btn-primary admin-small-btn" type="submit">Odesláno</button>
                       </form>
                     ) : null}
+                    <a class="admin-sub admin-link" href={`/admin/doklad?order=${order.id}`} target="_blank" rel="noopener">doklad</a>
                   </td>
                 </tr>
               ))}
