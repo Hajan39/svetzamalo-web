@@ -18,14 +18,13 @@ interface Props {
 import BookMockup from '@/components/marketing/BookMockup.astro';
 
 import HoneypotField from '@/components/forms/HoneypotField.astro';
+import LeadFormGuard from '@/components/forms/LeadFormGuard.astro';
 import { translations } from '@/i18n/translations';
 import { getLangFromUrl, useTranslations } from '@/i18n/utils';
-import { LEAD_ACTION, turnstileSiteKey } from '@/lib/turnstile';
 
 const locale = getLangFromUrl(Astro.url);
 const t = useTranslations(locale);
 const defaults = translations[locale].components.leadCapture;
-const siteKey = turnstileSiteKey();
 
 const {
   kicker = defaults.kicker,
@@ -49,7 +48,7 @@ const {
     <h2>{title}</h2>
     <p>{text}</p>
   </div>
-  <form method="post" action="/api/leads" class="lead-form" data-turnstile-sitekey={siteKey || undefined} data-turnstile-action={LEAD_ACTION} data-error-text={t('leadCapture.error')}>
+  <form method="post" action="/api/leads" class="lead-form" data-lead-form>
     <input type="hidden" name="leadType" value={leadType} />
     <input type="hidden" name="source" value={source} />
     <HoneypotField id={`hp-lead-${source}`} />
@@ -60,8 +59,7 @@ const {
       <span class="lead-btn-spinner" aria-hidden="true"></span>
     </button>
     <span class="lead-note">{note}</span>
-    <div class="lead-turnstile" data-turnstile-slot></div>
-    <p class="lead-error" hidden role="alert"></p>
+    <LeadFormGuard />
   </form>
   <p class="lead-success" hidden role="status" aria-live="polite">{successText}</p>
 </section>
@@ -90,85 +88,7 @@ const {
     display: inline-block;
   }
 
-  .lead-turnstile:empty {
-    display: none;
-  }
-
-  .lead-error {
-    margin: 0.5rem 0 0;
-    color: #8a1f1f;
-    font-size: 0.875rem;
-  }
-
   @keyframes lead-spin {
     to { transform: rotate(360deg); }
   }
 </style>
-
-<script>
-  import { getTurnstileToken } from '@/scripts/turnstile';
-
-  // Submits in place so the reader keeps their spot in the article. Without
-  // JS (or on a network error) the form falls back to the normal POST + redirect.
-  document.querySelectorAll('.lead-form').forEach((form) => {
-    if (!(form instanceof HTMLFormElement)) return;
-    form.addEventListener('submit', async (event) => {
-      const btn = form.querySelector('.lead-submit-btn');
-      const errorEl = form.querySelector('.lead-error');
-      if (btn instanceof HTMLButtonElement) {
-        if (btn.disabled) return;
-        btn.disabled = true;
-        btn.setAttribute('aria-busy', 'true');
-      }
-      event.preventDefault();
-
-      const fail = () => {
-        if (errorEl instanceof HTMLElement) {
-          errorEl.textContent = form.dataset.errorText || '';
-          errorEl.hidden = false;
-        }
-        if (btn instanceof HTMLButtonElement) {
-          btn.disabled = false;
-          btn.removeAttribute('aria-busy');
-        }
-      };
-
-      let res: Response;
-      try {
-        if (errorEl instanceof HTMLElement) errorEl.hidden = true;
-        const payload: Record<string, unknown> = Object.fromEntries(new FormData(form));
-        const siteKey = form.dataset.turnstileSitekey;
-        if (siteKey) {
-          const slot = form.querySelector('[data-turnstile-slot]');
-          if (!(slot instanceof HTMLElement)) return fail();
-          // No token means the check did not pass or could not load. The
-          // server would refuse the request anyway, so say so here.
-          const token = await getTurnstileToken(slot, siteKey, form.dataset.turnstileAction || 'lead').catch(() => null);
-          if (!token) return fail();
-          payload.turnstileToken = token;
-        }
-        res = await fetch(form.action, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(payload),
-        });
-      } catch {
-        // Network trouble only. With the check on, a plain POST carries no
-        // token and would be refused, so it is not a fallback worth taking.
-        if (form.dataset.turnstileSitekey) return fail();
-        form.submit();
-        return;
-      }
-
-      // The server answered and said no (rate limit, failed check, bad input).
-      // Re-posting the same thing natively would only show the reader raw JSON.
-      if (!res.ok) return fail();
-
-      form.hidden = true;
-      const success = form.parentElement?.querySelector('.lead-success');
-      if (success instanceof HTMLElement) success.hidden = false;
-      // Someone who just left an e-mail does not need the guide pop-up.
-      try { localStorage.setItem('svet-za-malo:guide-popup', String(Date.now())); } catch { /* no storage */ }
-    });
-  });
-</script>
