@@ -33,6 +33,10 @@ const ADDITIVE_STATEMENTS = [
 		created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 	)`,
 	`CREATE INDEX IF NOT EXISTS shop_downloads_created_idx ON shop_downloads (kind, created_at DESC)`,
+	`CREATE TABLE IF NOT EXISTS shop_inbound_forwards (
+		email_id TEXT PRIMARY KEY,
+		created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+	)`,
 ];
 
 /** The driver only takes tagged templates; this is a parameterless one. */

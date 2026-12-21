@@ -29,6 +29,7 @@ export async function downgradeToPreGuardSchema(pg: PGlite): Promise<void> {
 		ALTER TABLE shop_leads DROP COLUMN IF EXISTS last_send_at;
 		ALTER TABLE shop_leads DROP COLUMN IF EXISTS confirmed_at;
 		DROP TABLE IF EXISTS shop_rate_limit;
+		DROP TABLE IF EXISTS shop_inbound_forwards;
 	`);
 }
 

@@ -186,3 +186,35 @@ export async function sendSequenceEmail(
 		"List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
 	});
 }
+
+/**
+ * Forwards a message received on the domain to the owner's mailbox. The marker
+ * header is what stops it being forwarded a second time should it ever arrive
+ * back here, and Reply-To makes a plain reply go to whoever wrote.
+ */
+export async function sendForwardedEmail(
+	to: string[],
+	forward: { subject: string; html: string; text: string; replyTo: string },
+): Promise<boolean> {
+	if (!isMailConfigured() || to.length === 0) return false;
+	try {
+		const resend = new Resend(RESEND_API_KEY);
+		const { error } = await resend.emails.send({
+			from: MAIL_FROM,
+			to,
+			replyTo: forward.replyTo,
+			subject: forward.subject,
+			html: forward.html,
+			text: forward.text,
+			headers: { "X-Svetzamalo-Forwarded": "1" },
+		});
+		if (error) {
+			console.warn("[mail] forward rejected:", error);
+			return false;
+		}
+		return true;
+	} catch (error) {
+		console.warn("[mail] forward failed:", error);
+		return false;
+	}
+}
