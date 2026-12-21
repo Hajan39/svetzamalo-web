@@ -2,6 +2,12 @@ import {
 	isEmailLoginAvailable,
 	isPasswordLoginAvailable,
 } from "./adminAuth";
+import {
+	enabledShippingMethods,
+	isShopOpen,
+	requiresPickupPoint,
+} from "./cart";
+import type { SiteConfig } from "@/types";
 import { isTurnstileEnabled } from "./turnstile";
 import { forwardTargets } from "./inboundForward";
 import { db, isDbConfigured } from "./db";
@@ -11,6 +17,7 @@ import {
 	isComgateLive,
 	isFreeEbookLive,
 	isPaidBookFileExposed,
+	isPickupPointAvailable,
 	SHOP,
 } from "./shopConfig";
 import { isFreeEbookEnabled } from "./bookConfig";
@@ -35,6 +42,7 @@ const REQUIRED_TABLES = [
 	// The durable rate limiter fails open when its table is missing, so without
 	// this check the shop would simply run unprotected and say nothing.
 	"shop_rate_limit",
+	"shop_order_items",
 ];
 
 async function checkDatabase(): Promise<Check> {
@@ -42,7 +50,7 @@ async function checkDatabase(): Promise<Check> {
 		return {
 			label: "Databáze (Neon)",
 			state: "fail",
-			detail: "DATABASE_URL není nastavená — objednávky ani kontakty se neuloží.",
+			detail: "DATABASE_URL není nastavená, objednávky ani kontakty se neuloží.",
 		};
 	}
 	try {
@@ -86,14 +94,14 @@ async function checkPaidBookFile(): Promise<Check> {
 		return {
 			label,
 			state: "warn",
-			detail: "PAID_BOOK_FILE_URL není nastavená — kniha se neprodává.",
+			detail: "PAID_BOOK_FILE_URL není nastavená, kniha se neprodává.",
 		};
 	}
 	if (isPaidBookFileExposed()) {
 		return {
 			label,
 			state: "fail",
-			detail: "Soubor leží ve veřejné části webu — stáhne ho kdokoli bez zaplacení.",
+			detail: "Soubor leží ve veřejné části webu, stáhne ho kdokoli bez zaplacení.",
 		};
 	}
 
@@ -114,8 +122,8 @@ async function checkPaidBookFile(): Promise<Check> {
 				label,
 				state: "fail",
 				detail: auth
-					? `Úložiště vrátilo ${response.status} — vyžaduje token, který server neposílá. Nastav soubor jako veřejně čitelný.`
-					: `Úložiště vrátilo ${response.status} — soubor není dostupný.`,
+					? `Úložiště vrátilo ${response.status}, vyžaduje token, který server neposílá. Nastav soubor jako veřejně čitelný.`
+					: `Úložiště vrátilo ${response.status}, soubor není dostupný.`,
 			};
 		}
 		const size = Number(response.headers.get("content-range")?.split("/")[1] || response.headers.get("content-length") || 0);
@@ -219,6 +227,66 @@ function checkInboundForwarding(): Check {
 	return { label, state: "ok", detail: `Zapnuto, přeposílá se na ${usable.length} adresu(y).` };
 }
 
+/**
+ * The shop's own prerequisites. Reported separately from the ebook's, because
+ * one can be perfectly live while the other is not configured at all.
+ */
+async function checkShop(): Promise<Check[]> {
+	let siteConfig: SiteConfig | null = null;
+	try {
+		siteConfig = await fetchSiteConfig("cs");
+	} catch {
+		return [
+			{
+				label: "Obchod se zbožím",
+				state: "warn",
+				detail: "Nastavení se nepodařilo načíst ze Sanity.",
+			},
+		];
+	}
+
+	const methods = enabledShippingMethods(siteConfig);
+	const open = isShopOpen(siteConfig);
+
+	const shop: Check = open
+		? {
+				label: "Obchod se zbožím",
+				state: "ok",
+				detail: `Otevřeno, ${methods.length} způsob(ů) doručení.`,
+			}
+		: {
+				label: "Obchod se zbožím",
+				state: "warn",
+				detail:
+					siteConfig?.shopEnabled !== true
+						? "Vypnuto v Sanity (Site config, Shipping, Shop open). Katalog je vidět, objednat nejde."
+						: "Není zapnutý žádný způsob doručení, takže objednávky neprojdou.",
+			};
+
+	const wantsPickup = methods.some((method) => requiresPickupPoint(method.code));
+	const pickup: Check =
+		!wantsPickup
+			? {
+					label: "Výdejní místa (Zásilkovna)",
+					state: "ok",
+					detail: "Nenabízí se, klíč není potřeba.",
+				}
+			: isPickupPointAvailable()
+				? {
+						label: "Výdejní místa (Zásilkovna)",
+						state: "ok",
+						detail: "PACKETA_API_KEY je nastavený, výběr místa funguje.",
+					}
+				: {
+						label: "Výdejní místa (Zásilkovna)",
+						state: "fail",
+						detail:
+							"V Sanity je zapnuté doručení na výdejní místo, ale chybí PACKETA_API_KEY. Zákazník si místo nevybere, takže se ta metoda vůbec nenabízí.",
+					};
+
+	return [shop, pickup];
+}
+
 export async function runReadinessChecks(): Promise<Check[]> {
 	const [database, paidBookFile] = await Promise.all([
 		checkDatabase(),
@@ -230,7 +298,7 @@ export async function runReadinessChecks(): Promise<Check[]> {
 		: {
 				label: "E-maily (Resend)",
 				state: "fail",
-				detail: "RESEND_API_KEY není nastavený — zákazníkům nic nepřijde, odkaz musíš posílat ručně.",
+				detail: "RESEND_API_KEY není nastavený, zákazníkům nic nepřijde a odkaz musíš posílat ručně.",
 			};
 
 	const freeEbook = await checkFreeEbook();
@@ -252,7 +320,7 @@ export async function runReadinessChecks(): Promise<Check[]> {
 				label: "Platba kartou (Comgate)",
 				state: SHOP.comgateTest ? "warn" : "ok",
 				detail: SHOP.comgateTest
-					? "Zapnuto v TESTOVACÍM režimu — skutečné platby neprojdou. Po otestování nastav COMGATE_TEST=false."
+					? "Zapnuto v TESTOVACÍM režimu, skutečné platby neprojdou. Po otestování nastav COMGATE_TEST=false."
 					: "Aktivní v produkčním režimu.",
 			}
 		: {
@@ -266,7 +334,7 @@ export async function runReadinessChecks(): Promise<Check[]> {
 				label: "Přihlášení do administrace",
 				state: "ok",
 				detail: isPasswordLoginAvailable()
-					? "Odkazem na e-mail. Heslo zůstává jako záloha — pokud ho nepotřebuješ, smaž ADMIN_PASSWORD."
+					? "Odkazem na e-mail. Heslo zůstává jako záloha. Pokud ho nepotřebuješ, smaž ADMIN_PASSWORD."
 					: "Odkazem na e-mail.",
 			}
 		: {
@@ -274,7 +342,7 @@ export async function runReadinessChecks(): Promise<Check[]> {
 				state: isPasswordLoginAvailable() ? "warn" : "fail",
 				detail: isPasswordLoginAvailable()
 					? "Jen heslem. Doplň ADMIN_EMAILS a přihlašování se přepne na odkaz do e-mailu, který nejde uhodnout ani vynést."
-					: "Není nastavené ani ADMIN_EMAILS, ani ADMIN_PASSWORD — administrace je nedostupná.",
+					: "Není nastavené ani ADMIN_EMAILS, ani ADMIN_PASSWORD, administrace je nedostupná.",
 			};
 
 	const list = [
@@ -289,6 +357,7 @@ export async function runReadinessChecks(): Promise<Check[]> {
 		checkComgateCredentials(),
 		checkTurnstile(),
 		checkInboundForwarding(),
+		...(await checkShop()),
 	];
 
 
@@ -311,7 +380,7 @@ function checkPublicUrl(): Check {
 		return {
 			label,
 			state: "fail",
-			detail: `SITE_URL je "${url}" — musí to být https adresa webu, jinak brána posílá potvrzení platby na špatné místo.`,
+			detail: `SITE_URL je "${url}". Musí to být https adresa webu, jinak brána posílá potvrzení platby na špatné místo.`,
 		};
 	}
 
@@ -356,6 +425,6 @@ function checkComgateCredentials(): Check {
 	return {
 		label,
 		state: "ok",
-		detail: `Merchant ${masked}, secret ${SHOP.comgateSecret.length} znaků. Testovací i produkční prostředí mají v Comgate vlastní údaje — zkontroluj, že sedí k režimu níže.`,
+		detail: `Merchant ${masked}, secret ${SHOP.comgateSecret.length} znaků. Testovací i produkční prostředí mají v Comgate vlastní údaje, zkontroluj, že sedí k režimu níže.`,
 	};
 }
