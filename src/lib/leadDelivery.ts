@@ -113,3 +113,18 @@ async function claim(input: LeadInput): Promise<LeadOutcome> {
 		token: rows[0].unsubscribe_token,
 	};
 }
+
+/**
+ * Gives back a send that was claimed but never went out.
+ *
+ * The claim is taken before the mail is attempted, so without this a provider
+ * outage would tell the reader "done", deliver nothing, lock the address for
+ * the cooldown and permanently use up one of its few sends.
+ */
+export async function releaseSend(email: string, leadType: string): Promise<void> {
+	await db()`
+		UPDATE shop_leads
+		SET send_count = GREATEST(send_count - 1, 0), last_send_at = NULL
+		WHERE lower(email) = lower(${email}) AND lead_type = ${leadType}
+	`;
+}

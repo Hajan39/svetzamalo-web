@@ -37,6 +37,7 @@ const ADDITIVE_STATEMENTS = [
 		email_id TEXT PRIMARY KEY,
 		created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 	)`,
+	`ALTER TABLE shop_inbound_forwards ADD COLUMN IF NOT EXISTS forwarded_at TIMESTAMPTZ`,
 ];
 
 /** The driver only takes tagged templates; this is a parameterless one. */

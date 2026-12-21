@@ -5,7 +5,7 @@ import { isMailConfigured, sendFreeEbookEmail, sendSampleChapterEmail } from "@/
 import { isFreeEbookLive } from "@/lib/shopConfig";
 import { isHoneypotTripped, isRateLimited } from "@/lib/spamGuard";
 import { isRateLimitedDurable } from "@/lib/durableRateLimit";
-import { recordLeadAndClaimSend } from "@/lib/leadDelivery";
+import { recordLeadAndClaimSend, releaseSend } from "@/lib/leadDelivery";
 import { isTurnstileEnabled, verifyTurnstile } from "@/lib/turnstile";
 
 const leadSchema = z.object({
@@ -121,8 +121,20 @@ export const POST: APIRoute = async ({ request, redirect }) => {
 	// it. Before, the row was deduplicated but the mail was not, so the same
 	// address submitted repeatedly sent repeatedly.
 	if (outcome.send) {
-		if (wantsEbook) await sendFreeEbookEmail(email, outcome.token);
-		else if (leadType === "sample") await sendSampleChapterEmail(email, outcome.token);
+		const sent = wantsEbook
+			? await sendFreeEbookEmail(email, outcome.token)
+			: await sendSampleChapterEmail(email, outcome.token);
+		if (!sent) {
+			// The lead is stored, but nothing reached the reader. Saying "done"
+			// here would leave them waiting for a mail that is not coming, with
+			// their address locked out of asking again.
+			await releaseSend(email, leadType).catch((error) =>
+				console.error("[leads] could not release a failed send:", error),
+			);
+			return new Response(JSON.stringify({ error: "mail_failed" }), {
+				status: 502,
+			});
+		}
 	} else if (outcome.reason === "daily_quota") {
 		console.warn(
 			"[leads] daily send limit reached, lead stored without a mail",

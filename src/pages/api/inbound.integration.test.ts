@@ -54,6 +54,7 @@ function message(id: string, overrides: Record<string, unknown> = {}) {
 		id,
 		from: "Zákazník Novák <zakaznik@example.org>",
 		to: ["info@svetzamalo.cz"],
+		received_for: ["info@svetzamalo.cz"],
 		subject: "Dotaz ke knížce",
 		html: "<p>Dobrý den, kniha mi nepřišla.</p>",
 		text: "Dobrý den, kniha mi nepřišla.",
@@ -196,15 +197,80 @@ describe("inbound mail webhook", () => {
 		expect(state.fetched).toEqual([]);
 	});
 
-	it("stops forwarding at the daily ceiling and leaves the rest in Resend", async () => {
+	it("asks for a retry at the daily ceiling, and forwards once there is room again", async () => {
 		await test.pg.exec(`
-			INSERT INTO shop_rate_limit (bucket, client, window_start, hits)
-			VALUES ('inbound-forward', '*', now(), 100)
+			INSERT INTO shop_inbound_forwards (email_id, forwarded_at)
+			SELECT 'old' || n, now() FROM generate_series(1, 100) n
 		`);
 		state.messages.m1 = message("m1");
 
-		expect((await deliver(received("m1"))).body).toEqual({ status: "over_budget" });
+		expect((await deliver(received("m1"))).status).toBe(503);
 		expect(state.sent).toEqual([]);
+
+		// The next day the earlier forwards no longer count.
+		await test.pg.exec("UPDATE shop_inbound_forwards SET created_at = now() - interval '2 days'");
+		expect((await deliver(received("m1"))).body).toEqual({ status: "forwarded" });
+		expect(state.sent).toHaveLength(1);
+	});
+
+	it("does not let retries of one message use up the daily budget", async () => {
+		state.messages.m1 = message("m1");
+		state.sendOk = false;
+		for (let i = 0; i < 5; i++) await deliver(received("m1"));
+
+		const rows = await test.pg.query("SELECT 1 FROM shop_inbound_forwards");
+		expect(rows.rows).toHaveLength(0);
+	});
+
+	it("takes over a claim that was abandoned before the mail went out", async () => {
+		// The function died between claiming and sending.
+		await test.pg.exec(`
+			INSERT INTO shop_inbound_forwards (email_id, created_at)
+			VALUES ('m1', now() - interval '5 minutes')
+		`);
+		state.messages.m1 = message("m1");
+
+		expect((await deliver(received("m1"))).body).toEqual({ status: "forwarded" });
+		expect(state.sent).toHaveLength(1);
+	});
+
+	it("leaves a claim alone while it may still be in flight", async () => {
+		await test.pg.exec("INSERT INTO shop_inbound_forwards (email_id) VALUES ('m1')");
+		state.messages.m1 = message("m1");
+
+		expect((await deliver(received("m1"))).body).toEqual({ status: "duplicate" });
+		expect(state.sent).toEqual([]);
+	});
+
+	it("still forwards when the sender also wrote to someone on the owner's mail provider", async () => {
+		// The To header is everyone the customer addressed, not where we receive.
+		vi.stubEnv("ADMIN_EMAILS", "majitel@gmail.com");
+		state.messages.m1 = message("m1", {
+			to: ["info@svetzamalo.cz", "nekdo.jiny@gmail.com"],
+		});
+		try {
+			expect((await deliver(received("m1"))).body).toEqual({ status: "forwarded" });
+			expect(state.sent[0].to).toEqual(["majitel@gmail.com"]);
+		} finally {
+			vi.stubEnv("ADMIN_EMAILS", "majitel@example.com");
+		}
+	});
+
+	it("drops a target on the shop's own domain even for mail that arrived by Bcc", async () => {
+		vi.stubEnv("INBOUND_FORWARD_TO", "kontakt@svetzamalo.cz");
+		state.messages.m1 = message("m1", { to: ["nekdo@jinde.example"], received_for: [] });
+		try {
+			expect((await deliver(received("m1"))).body).toEqual({ status: "skipped" });
+			expect(state.sent).toEqual([]);
+		} finally {
+			vi.stubEnv("INBOUND_FORWARD_TO", "");
+		}
+	});
+
+	it("upgrades a table created before forwarded_at existed", async () => {
+		await test.pg.exec("ALTER TABLE shop_inbound_forwards DROP COLUMN forwarded_at");
+		state.messages.m1 = message("m1");
+		expect((await deliver(received("m1"))).body).toEqual({ status: "forwarded" });
 	});
 
 	it("names attachments it leaves behind", async () => {

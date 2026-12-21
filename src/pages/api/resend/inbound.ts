@@ -6,6 +6,7 @@ import {
 	fetchInboundEmail,
 	FORWARD_MARKER_HEADER,
 	forwardTargets,
+	markForwarded,
 	releaseForward,
 	safeTargets,
 } from "@/lib/inboundForward";
@@ -66,8 +67,10 @@ export const POST: APIRoute = async ({ request }) => {
 	}
 	if (claim === "duplicate") return answer(200, { status: "duplicate" });
 	if (claim === "over_budget") {
-		console.warn(`[inbound] daily forward limit reached, ${emailId} left in Resend`);
-		return answer(200, { status: "over_budget" });
+		// An error on purpose: it makes Resend retry later, when the day's
+		// budget has room again. A 200 would have told it the mail was handled.
+		console.warn(`[inbound] daily forward limit reached, ${emailId} will be retried`);
+		return answer(503, { error: "over_budget" });
 	}
 
 	try {
@@ -81,8 +84,10 @@ export const POST: APIRoute = async ({ request }) => {
 		const alreadyForwarded = Object.keys(email.headers).some(
 			(name) => name.toLowerCase() === FORWARD_MARKER_HEADER.toLowerCase(),
 		);
-		const targets = safeTargets(forwardTargets(), email.to);
+		const targets = safeTargets(forwardTargets(), email.receivedFor);
 		if (alreadyForwarded || targets.length === 0) {
+			// Final: there is nothing a retry could do differently.
+			await markForwarded(emailId);
 			return answer(200, { status: "skipped" });
 		}
 
@@ -91,6 +96,7 @@ export const POST: APIRoute = async ({ request }) => {
 			await releaseForward(emailId);
 			return answer(502, { error: "forward_failed" });
 		}
+		await markForwarded(emailId);
 		return answer(200, { status: "forwarded" });
 	} catch (error) {
 		console.error("[inbound] forward failed:", error);

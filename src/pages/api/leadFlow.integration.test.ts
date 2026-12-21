@@ -11,6 +11,7 @@ const state = vi.hoisted(() => ({
 	mails: [] as { kind: string; to: string; token?: string }[],
 	sequence: [] as string[],
 	turnstile: { enabled: false, verdict: "ok" as "ok" | "failed" | "unavailable" },
+	mailOk: true,
 }));
 
 vi.mock("@/lib/db", () => ({
@@ -23,6 +24,7 @@ vi.mock("@/lib/mail", () => ({
 	SAMPLE_CHAPTER_URL: "https://svetzamalo.cz/downloads/ukazka.pdf",
 	isMailConfigured: () => true,
 	sendFreeEbookEmail: async (to: string, token?: string) => {
+		if (!state.mailOk) return false;
 		state.mails.push({ kind: "ebook", to, token });
 		return true;
 	},
@@ -94,6 +96,7 @@ beforeEach(async () => {
 	state.mails = [];
 	state.sequence = [];
 	state.turnstile = { enabled: false, verdict: "ok" };
+	state.mailOk = true;
 	resetSchemaGuard();
 });
 
@@ -134,6 +137,20 @@ describe("lead form", () => {
 		expect(response.status).toBe(200);
 		expect(state.mails).toHaveLength(0);
 		expect((await test.pg.query("SELECT 1 FROM shop_leads")).rows).toHaveLength(0);
+	});
+
+	it("tells the reader when the mail did not go out, and lets them try again at once", async () => {
+		state.mailOk = false;
+		const failed = await submit({ email: "ctenar@example.com", leadType: "ebook" });
+		expect(failed.status).toBe(502);
+
+		// The failed attempt must not have cost the address a send or a cooldown.
+		state.mailOk = true;
+		const retried = await submit({ email: "ctenar@example.com", leadType: "ebook" });
+		expect(retried.status).toBe(200);
+		expect(state.mails).toHaveLength(1);
+		const rows = await test.pg.query("SELECT send_count FROM shop_leads");
+		expect(rows.rows).toEqual([{ send_count: 1 }]);
 	});
 
 	it("rejects an invalid address", async () => {
