@@ -224,7 +224,14 @@ describe("a database from before the lead guards", () => {
 		await ensureSchema();
 		const reference = await createTestDb();
 
-		for (const table of ["shop_leads", "shop_rate_limit", "shop_downloads", "shop_inbound_forwards"]) {
+		for (const table of [
+			"shop_leads",
+			"shop_rate_limit",
+			"shop_downloads",
+			"shop_inbound_forwards",
+			"shop_orders",
+			"shop_order_items",
+		]) {
 			expect(await columnsOf(test.pg, table)).toEqual(
 				await columnsOf(reference.pg, table),
 			);

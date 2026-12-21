@@ -30,6 +30,15 @@ export async function downgradeToPreGuardSchema(pg: PGlite): Promise<void> {
 		ALTER TABLE shop_leads DROP COLUMN IF EXISTS confirmed_at;
 		DROP TABLE IF EXISTS shop_rate_limit;
 		DROP TABLE IF EXISTS shop_inbound_forwards;
+		DROP TABLE IF EXISTS shop_order_items;
+		DROP INDEX IF EXISTS shop_orders_kind_idx;
+		ALTER TABLE shop_orders
+			DROP COLUMN IF EXISTS order_kind, DROP COLUMN IF EXISTS shipping_minor,
+			DROP COLUMN IF EXISTS shipping_method, DROP COLUMN IF EXISTS shipping_point_id,
+			DROP COLUMN IF EXISTS shipping_point_name, DROP COLUMN IF EXISTS address_street,
+			DROP COLUMN IF EXISTS address_city, DROP COLUMN IF EXISTS address_zip,
+			DROP COLUMN IF EXISTS address_country, DROP COLUMN IF EXISTS phone,
+			DROP COLUMN IF EXISTS shipped_at, DROP COLUMN IF EXISTS tracking_number;
 	`);
 }
 
