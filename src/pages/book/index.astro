@@ -1,5 +1,6 @@
 ---
 import HoneypotField from "@/components/forms/HoneypotField.astro";
+import LeadFormGuard from "@/components/forms/LeadFormGuard.astro";
 import BookMockup from "@/components/marketing/BookMockup.astro";
 import BookOrderForm from "@/components/marketing/BookOrderForm.astro";
 import Layout from "@/layouts/Layout.astro";
@@ -120,7 +121,7 @@ const bookPageTitle = `${freeEbookTitle} ${text.titleJoin} ${paidBookTitle} | ${
         <h3>{freeEbookTitle}</h3>
         <p>{freeEbookDescription}</p>
         {freeEbookAvailable ? (
-          <form class="space-y-3" method="post" action="/api/leads">
+          <form class="space-y-3" method="post" action="/api/leads" data-lead-form>
             <input type="hidden" name="leadType" value="ebook" />
             <input type="hidden" name="source" value="book" />
             <HoneypotField id="hp-book-lead" />
@@ -128,6 +129,7 @@ const bookPageTitle = `${freeEbookTitle} ${text.titleJoin} ${paidBookTitle} | ${
             <input id="free-ebook-email" class="form-field" type="email" name="email" placeholder={text.freeEmailPlaceholder} required />
             <button class="btn-primary w-full" type="submit">{text.sendFree}</button>
             <p class="lead-note">{text.freeNote}</p>
+            <LeadFormGuard />
           </form>
         ) : (
           <p class="text-sm text-foreground-muted">{text.freeUnavailable}</p>

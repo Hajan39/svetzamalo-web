@@ -1,5 +1,6 @@
 ---
 import HoneypotField from "@/components/forms/HoneypotField.astro";
+import LeadFormGuard from "@/components/forms/LeadFormGuard.astro";
 import Layout from "@/layouts/Layout.astro";
 import { translations } from "@/i18n/translations";
 import { getLangFromUrl, withLocalePath } from "@/i18n/utils";
@@ -53,12 +54,13 @@ const paidDownloadLabel = text.downloadPaid;
       ) : (
         <>
           <p class="mb-6">{text.missingFree}</p>
-          <form class="flex flex-col gap-3 sm:flex-row" method="post" action="/api/leads">
+          <form class="flex flex-col gap-3 sm:flex-row sm:flex-wrap" method="post" action="/api/leads" data-lead-form>
             <input type="hidden" name="leadType" value="ebook" />
             <input type="hidden" name="source" value="ebook-download" />
             <HoneypotField id="hp-download-lead" />
             <input class="form-field" type="email" name="email" placeholder={text.emailPlaceholder} required />
             <button class="btn-primary" type="submit">{text.sendNew}</button>
+            <div class="basis-full"><LeadFormGuard /></div>
           </form>
         </>
       )}

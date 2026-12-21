@@ -1,0 +1,36 @@
+---
+// Goes inside every form that posts to /api/leads, with data-lead-form on the
+// form itself. It carries everything the submit script needs, so a form cannot
+// be wired up half way: the place the Turnstile widget renders into, the site
+// key and action, and the line a refused submission is reported on.
+import { getLangFromUrl, useTranslations } from '@/i18n/utils';
+import { LEAD_ACTION, turnstileSiteKey } from '@/lib/turnstile';
+
+const t = useTranslations(getLangFromUrl(Astro.url));
+const siteKey = turnstileSiteKey();
+---
+
+<div
+  class="lead-turnstile"
+  data-turnstile-slot
+  data-sitekey={siteKey || undefined}
+  data-action={LEAD_ACTION}
+  data-error-text={t('leadCapture.error')}
+></div>
+<p class="lead-error" hidden role="alert"></p>
+
+<style is:global>
+  .lead-turnstile:empty {
+    display: none;
+  }
+
+  .lead-error {
+    margin: 0.5rem 0 0;
+    color: #8a1f1f;
+    font-size: 0.875rem;
+  }
+</style>
+
+<script>
+  import '@/scripts/leadForm';
+</script>
