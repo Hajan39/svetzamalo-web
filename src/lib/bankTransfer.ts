@@ -35,6 +35,24 @@ export function formatBankAccount(accountNumber = "", bankCode = "") {
 	return `${normalizedAccountNumber}/${normalizedBankCode}`;
 }
 
+/**
+ * A Czech IBAN is the domestic account number rearranged, plus two check
+ * digits, so it can be worked out rather than configured twice:
+ * CZ, check digits, bank code (4), prefix (6), number (10).
+ * Returns an empty string for anything that is not a plain Czech account.
+ */
+export function czechIban(accountNumber = "", bankCode = ""): string {
+	const code = bankCode.trim();
+	const match = accountNumber.trim().match(/^(?:(\d{1,6})-)?(\d{2,10})$/);
+	if (!match || !/^\d{4}$/.test(code)) return "";
+
+	const bban = `${code}${(match[1] ?? "").padStart(6, "0")}${match[2].padStart(10, "0")}`;
+	// ISO 13616: move "CZ00" to the end with C=12 and Z=35, take mod 97.
+	const remainder = BigInt(`${bban}123500`) % 97n;
+	const check = String(98n - remainder).padStart(2, "0");
+	return `CZ${check}${bban}`;
+}
+
 export function normalizePaymentAmount(amount = "") {
 	const normalized = amount.replace(/,/g, ".").match(/\d+(?:\.\d{1,2})?/);
 	if (!normalized) return "";
@@ -68,8 +86,13 @@ export function buildBankTransferDetails(
 
 	if (!accountDisplay && !iban) return null;
 
+	// The QR code needs an IBAN. When only the domestic number is configured,
+	// the IBAN is derived from it, so the code still appears.
+	const payableIban =
+		iban || czechIban(config.accountNumber, config.bankCode);
+
 	const spaydParts = ["SPD*1.0"];
-	if (iban) spaydParts.push(`ACC:${iban}`);
+	if (payableIban) spaydParts.push(`ACC:${payableIban}`);
 	if (amount) spaydParts.push(`AM:${amount}`);
 	if (currency) spaydParts.push(`CC:${currency}`);
 	if (message) spaydParts.push(`MSG:${message}`);
@@ -85,6 +108,6 @@ export function buildBankTransferDetails(
 		message,
 		variableSymbol,
 		contactEmail: (config.contactEmail || "").trim(),
-		spaydPayload: iban ? spaydParts.join("*") : "",
+		spaydPayload: payableIban ? spaydParts.join("*") : "",
 	};
 }
