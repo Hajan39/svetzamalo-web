@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	buildBankTransferDetails,
+	czechIban,
 	createVariableSymbol,
 	formatBankAccount,
 	normalizePaymentAmount,
@@ -79,11 +80,65 @@ describe("buildBankTransferDetails", () => {
 		expect(details?.message).not.toContain("*");
 	});
 
-	it("omits the QR payload when there is no IBAN to pay to", () => {
+	it("derives the IBAN for the QR payload from a domestic account", () => {
 		const details = buildBankTransferDetails(
-			{ accountNumber: "123456789", bankCode: "0800", amount: "490" },
+			{ accountNumber: "19-2000145399", bankCode: "0800", amount: "490" },
+			"1234567890",
+		);
+		expect(details?.spaydPayload).toContain("ACC:CZ6508000000192000145399");
+		// Shown to the customer only as configured.
+		expect(details?.iban).toBe("");
+	});
+
+	it("omits the QR payload when the account cannot be turned into an IBAN", () => {
+		const details = buildBankTransferDetails(
+			{ accountNumber: "not an account", bankCode: "0800", amount: "490" },
 			"1234567890",
 		);
 		expect(details?.spaydPayload).toBe("");
+	});
+});
+
+describe("czechIban", () => {
+	/** The standard IBAN check, written independently of the code under test. */
+	function passesMod97(iban: string) {
+		const rearranged = iban.slice(4) + iban.slice(0, 4);
+		const digits = [...rearranged].map((char) => parseInt(char, 36)).join("");
+		return BigInt(digits) % 97n === 1n;
+	}
+
+	it("matches the example published by the Czech National Bank", () => {
+		expect(czechIban("19-2000145399", "0800")).toBe("CZ6508000000192000145399");
+	});
+
+	it("produces a valid IBAN for accounts with and without a prefix", () => {
+		for (const [account, code] of [
+			["2000145399", "0800"],
+			["123457", "0710"],
+			["000019-0000123457", "0100"],
+			["670100-2200123456", "6210"],
+			["35-1234567890", "2010"],
+		]) {
+			const iban = czechIban(account, code);
+			expect(iban).toMatch(/^CZ\d{22}$/);
+			expect(passesMod97(iban)).toBe(true);
+		}
+	});
+
+	it("keeps two check digits when they come out below ten", () => {
+		for (let n = 1000; n < 1300; n++) {
+			const iban = czechIban(String(n), "0100");
+			expect(iban).toMatch(/^CZ\d{22}$/);
+			expect(passesMod97(iban)).toBe(true);
+		}
+	});
+
+	it("returns nothing for input that is not a Czech account", () => {
+		expect(czechIban("", "0800")).toBe("");
+		expect(czechIban("123456789", "")).toBe("");
+		expect(czechIban("123456789", "800")).toBe("");
+		expect(czechIban("12345678901", "0800")).toBe("");
+		expect(czechIban("1234567-123456", "0800")).toBe("");
+		expect(czechIban("CZ6508000000192000145399", "0800")).toBe("");
 	});
 });
