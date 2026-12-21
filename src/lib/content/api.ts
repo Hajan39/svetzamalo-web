@@ -18,15 +18,24 @@ export const fetchDestinationsByContinent =
 export const fetchAffiliateLinkBySlug = sanityApi.fetchAffiliateLinkBySlug;
 
 /**
- * Sanity wins when an editor has filled in the Site config document; otherwise
- * the shop runs off environment variables. Either way there is no per-request
- * call to a paid CMS on the render path, and no single service whose outage
- * hides the shop.
+ * The book, the free ebook and the payment details run off environment
+ * variables. The Site config document in Sanity adds only what the goods shop
+ * needs: whether it is open, the shipping methods and the free shipping
+ * threshold.
+ *
+ * It is an overlay on purpose. The document used to replace the whole
+ * configuration, so creating it just to set up shipping would have switched
+ * the book off, because none of the book fields in it were filled in.
  */
 export async function fetchSiteConfig(locale: SupportedLocale = "cs") {
+	const base = envSiteConfig();
 	const fromSanity = await sanitySiteConfig.fetchSiteConfig(locale);
-	if (fromSanity) return fromSanity;
+	if (!fromSanity) return base;
 
-	return envSiteConfig();
+	return {
+		...base,
+		shopEnabled: fromSanity.shopEnabled,
+		shippingFreeOverCzk: fromSanity.shippingFreeOverCzk,
+		shippingMethods: fromSanity.shippingMethods,
+	};
 }
-
