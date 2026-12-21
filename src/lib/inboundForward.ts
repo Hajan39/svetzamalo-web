@@ -1,5 +1,4 @@
 import { db } from "./db";
-import { isOverBudget } from "./durableRateLimit";
 import { withSchema } from "./schemaGuard";
 
 /**
@@ -16,7 +15,8 @@ export const FORWARD_MARKER_HEADER = "X-Svetzamalo-Forwarded";
 /**
  * A ceiling on forwards per day. Anyone can mail the domain, and every forward
  * is an outgoing message from the sending quota, so a flood of spam to info@
- * must not be able to spend it. Past the ceiling the mail still sits in Resend.
+ * must not be able to spend it. Past the ceiling the webhook is asked to retry,
+ * so the mail is forwarded later rather than dropped.
  */
 export const DAILY_FORWARD_LIMIT = 100;
 
@@ -40,13 +40,28 @@ export function addressOf(value: string): string {
 	return (match ? match[1] : value).trim().toLowerCase();
 }
 
+/** The shop's own mail domain, from the address it sends as. */
+function ownDomain(): string {
+	const from = import.meta.env.MAIL_FROM || "info@svetzamalo.cz";
+	return domainOf(addressOf(from));
+}
+
 /**
- * Targets on a domain this mail was received for would be delivered straight
- * back here and forwarded again, for ever. They are dropped rather than
- * trusted to be configured sensibly.
+ * A target on a domain whose mail arrives here would be delivered straight
+ * back and forwarded again, for ever. Those are dropped rather than trusted to
+ * be configured sensibly.
+ *
+ * "Arrives here" means the shop's own domain plus whatever Resend says this
+ * message was received for. The To header is deliberately not used: it lists
+ * everyone the sender wrote to, so a customer who also addressed some unrelated
+ * gmail.com address would otherwise knock out the owner's Gmail, and a message
+ * that came in by Bcc would not show the receiving domain at all.
  */
 export function safeTargets(targets: string[], receivedFor: string[]): string[] {
-	const receivingDomains = new Set(receivedFor.map((address) => domainOf(addressOf(address))));
+	const receivingDomains = new Set([
+		ownDomain(),
+		...receivedFor.map((address) => domainOf(addressOf(address))),
+	]);
 	return targets.filter((target) => !receivingDomains.has(domainOf(target)));
 }
 
@@ -59,6 +74,8 @@ export interface InboundEmail {
 	text: string | null;
 	headers: Record<string, string>;
 	attachments: { filename?: string }[];
+	/** The addresses on our domain Resend accepted this message for. */
+	receivedFor: string[];
 }
 
 /**
@@ -82,7 +99,9 @@ export async function fetchInboundEmail(id: string): Promise<InboundEmail | null
 		return null;
 	}
 
-	const data = (await response.json()) as Partial<InboundEmail>;
+	const data = (await response.json()) as Partial<InboundEmail> & {
+		received_for?: unknown;
+	};
 	if (!data.id || !data.from) return null;
 	return {
 		id: data.id,
@@ -93,27 +112,44 @@ export async function fetchInboundEmail(id: string): Promise<InboundEmail | null
 		text: data.text ?? null,
 		headers: data.headers ?? {},
 		attachments: Array.isArray(data.attachments) ? data.attachments : [],
+		receivedFor: Array.isArray(data.received_for)
+			? data.received_for.filter((value): value is string => typeof value === "string")
+			: [],
 	};
 }
 
 export type ClaimResult = "claimed" | "duplicate" | "over_budget";
 
 /**
- * Claims a message for forwarding, exactly once.
+ * Claims a message for forwarding.
  *
  * Webhooks are retried, and a retry of one that already went out must not send
- * a second copy. The insert is the claim: only the request whose row lands gets
- * to forward.
+ * a second copy: the insert is the claim, and only the request whose row lands
+ * gets to forward. A claim that was never completed is a different matter. If
+ * the function died between claiming and sending, the row would otherwise
+ * stand for ever and the retry would be told "duplicate" for a mail nobody got,
+ * so an unfinished claim older than two minutes can be taken over.
  */
 export async function claimForward(emailId: string): Promise<ClaimResult> {
 	const rows = (await withSchema(() => db()`
 		INSERT INTO shop_inbound_forwards (email_id) VALUES (${emailId})
-		ON CONFLICT (email_id) DO NOTHING
+		ON CONFLICT (email_id) DO UPDATE SET created_at = now()
+			WHERE shop_inbound_forwards.forwarded_at IS NULL
+			  AND shop_inbound_forwards.created_at < now() - interval '2 minutes'
 		RETURNING email_id
 	`)) as unknown[];
 	if (rows.length === 0) return "duplicate";
 
-	if (await isOverBudget("inbound-forward", "*", DAILY_FORWARD_LIMIT, 24 * 60)) {
+	// Counted from the forwards themselves, so a retry of the same message is
+	// one forward however often it is attempted.
+	const [{ recent }] = (await db()`
+		SELECT count(*)::int AS recent FROM shop_inbound_forwards
+		WHERE created_at > now() - interval '1 day'
+	`) as unknown as { recent: number }[];
+	if (recent > DAILY_FORWARD_LIMIT) {
+		// Released, so the mail is forwarded by a later retry once there is room
+		// again instead of being marked as handled when it was not.
+		await releaseForward(emailId);
 		return "over_budget";
 	}
 	return "claimed";
@@ -121,7 +157,17 @@ export async function claimForward(emailId: string): Promise<ClaimResult> {
 
 /** Lets a retry try again after a forward that did not go out. */
 export async function releaseForward(emailId: string): Promise<void> {
-	await db()`DELETE FROM shop_inbound_forwards WHERE email_id = ${emailId}`;
+	await db()`
+		DELETE FROM shop_inbound_forwards
+		WHERE email_id = ${emailId} AND forwarded_at IS NULL
+	`;
+}
+
+/** The mail went out; from here on a retry is a duplicate for good. */
+export async function markForwarded(emailId: string): Promise<void> {
+	await db()`
+		UPDATE shop_inbound_forwards SET forwarded_at = now() WHERE email_id = ${emailId}
+	`;
 }
 
 function escapeHtml(value: string): string {

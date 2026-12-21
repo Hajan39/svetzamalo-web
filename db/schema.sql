@@ -165,3 +165,7 @@ CREATE TABLE IF NOT EXISTS shop_inbound_forwards (
   email_id   TEXT        PRIMARY KEY,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+-- Set once the forward has actually gone out. A claim without it that is more
+-- than a couple of minutes old was abandoned mid-flight and may be retried.
+ALTER TABLE shop_inbound_forwards ADD COLUMN IF NOT EXISTS forwarded_at TIMESTAMPTZ;
