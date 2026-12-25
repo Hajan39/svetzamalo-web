@@ -1,0 +1,81 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import { fetchSiteConfig } from '@/lib/content/api';
+import { getLocaleFromAstro, withLocalePath } from '@/lib/i18n';
+import { tripText } from '@/i18n/trip';
+
+export const prerender = false;
+
+const locale = getLocaleFromAstro(Astro);
+const text = tripText[locale];
+const siteConfig = await fetchSiteConfig(locale);
+---
+
+<Layout
+  title={text.title}
+  description={text.description}
+  canonicalPath={withLocalePath('/priprava-na-cestu', locale)}
+  siteConfig={siteConfig}
+>
+  <section class="container-narrow py-10 md:py-16" data-trip data-locale={locale}>
+    <h1 class="mb-3">{text.heading}</h1>
+    <p class="mb-8 text-foreground-secondary">{text.intro}</p>
+
+    <form class="brand-card p-6 trip-form" data-trip-form novalidate>
+      <div class="checkout-row">
+        <label class="checkout-field">
+          <span>{text.form.passport}</span>
+          <select name="passport"></select>
+        </label>
+        <label class="checkout-field">
+          <span>{text.form.passportExpiry}</span>
+          <input type="date" name="passportExpiry" />
+        </label>
+      </div>
+
+      <fieldset class="trip-fieldset">
+        <legend>{text.form.destinations}</legend>
+        <div data-trip-destinations></div>
+        <button type="button" class="trip-add" data-trip-add-destination>{text.form.addDestination}</button>
+      </fieldset>
+
+      <div class="checkout-row">
+        <label class="checkout-field">
+          <span>{text.form.start}</span>
+          <input type="date" name="start" required />
+        </label>
+        <label class="checkout-field">
+          <span>{text.form.end}</span>
+          <input type="date" name="end" required />
+        </label>
+      </div>
+
+      <fieldset class="trip-fieldset">
+        <legend>{text.form.transits}</legend>
+        <p class="trip-muted">{text.form.transitsHint}</p>
+        <div data-trip-transits></div>
+        <button type="button" class="trip-add" data-trip-add-transit>{text.form.addTransit}</button>
+      </fieldset>
+
+      <fieldset class="trip-fieldset">
+        <legend>{text.form.luggage}</legend>
+        <div class="trip-choices">
+          <label class="trip-check"><input type="radio" name="luggage" value="backpack" checked /><span>{text.form.backpack}</span></label>
+          <label class="trip-check"><input type="radio" name="luggage" value="suitcase" /><span>{text.form.suitcase}</span></label>
+          <label class="trip-check"><input type="checkbox" name="kids" /><span>{text.form.kids}</span></label>
+        </div>
+      </fieldset>
+
+      <p class="checkout-error" data-trip-error role="alert" hidden></p>
+      <button type="submit" class="btn-primary">{text.form.submit}</button>
+    </form>
+
+    <div class="trip-result" data-trip-result hidden aria-live="polite"></div>
+
+    <noscript><p class="mt-6">{locale === 'en' ? 'This tool needs JavaScript.' : 'Tento nástroj potřebuje zapnutý JavaScript.'}</p></noscript>
+  </section>
+</Layout>
+
+<script>
+  import '@/scripts/tripPlanner';
+</script>

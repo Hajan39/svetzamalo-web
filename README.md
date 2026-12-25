@@ -74,3 +74,19 @@ deployments.
 
 A deployment held back by a failing check can be released by hand with Force Promote on its page in
 Vercel. That skips the tests, so it is for emergencies.
+
+## Trip preparation data
+
+`/priprava-na-cestu` runs in the browser on two generated files in `src/data/trip/`:
+
+- `visa.json`: visa requirement per passport and destination, from [Passport Index Data](https://github.com/imorte/passport-index-data) (MIT).
+- `countries.json`: short verbatim quotes and links from the Czech Ministry of Foreign Affairs country pages, and monthly climate averages from the World Bank Climate Change Knowledge Portal (CC BY 4.0).
+
+Refresh them every few months, and whenever entry rules change:
+
+```sh
+NODE_USE_ENV_PROXY=1 node scripts/trip-data.mjs
+npm test
+```
+
+The script prints how many countries it matched. The page shows the date of each source, so stale data is visible to the visitor. The quotes are picked by keyword, not interpreted; when a pick looks off, adjust the selection rules in the script rather than editing the JSON by hand.

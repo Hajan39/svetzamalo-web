@@ -1,5 +1,6 @@
 ---
 import BrandLogo from "./BrandLogo.astro";
+import { tripText } from "@/i18n/trip";
 import { isShopOpen } from "@/lib/cart";
 import { isBookPageEnabled } from "@/lib/bookConfig";
 import type { SiteConfig } from "@/types";
@@ -57,6 +58,12 @@ const navItems = [
 				},
 			]
 		: []),
+	{
+		label: tripText[locale].navLabel,
+		shortLabel: tripText[locale].navShort,
+		href: withLocalePath("/priprava-na-cestu", locale),
+		description: tripText[locale].navDescription,
+	},
 	{
 		label: t("header.about"),
 		href: withLocalePath("/about", locale),
@@ -224,16 +231,22 @@ const languageItems = [
     const isBook = item.href.includes('book');
     const isAbout = item.href.includes('about');
     const isShop = item.href.includes('obchod');
+    const isTrip = item.href.includes('priprava');
     return (
       <a href={item.href} class:list={['mobile-nav-item', isActive && 'is-active']} aria-current={isActive ? 'page' : undefined}>
         <span class="mobile-nav-item-wrap">
           {isActive && <span class="mobile-nav-dot" aria-hidden="true"></span>}
+          {isTrip && (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="m9 13 2 2 4-4"/>
+            </svg>
+          )}
           {isShop && (
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
             </svg>
           )}
-          {!isDestinations && !isArticles && !isBook && !isAbout && !isShop && (
+          {!isDestinations && !isArticles && !isBook && !isAbout && !isShop && !isTrip && (
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><polyline points="9 22 9 12 15 12 15 22"/>
             </svg>
@@ -259,7 +272,7 @@ const languageItems = [
             </svg>
           )}
         </span>
-        <span>{item.label}</span>
+        <span>{'shortLabel' in item ? item.shortLabel : item.label}</span>
       </a>
     );
   })}
