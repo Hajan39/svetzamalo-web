@@ -2532,3 +2532,239 @@ header.sticky {
   color: var(--primary);
   text-decoration: underline;
 }
+
+/* Trip preparation (/priprava-na-cestu) */
+.trip-fieldset {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.trip-fieldset legend {
+  margin-bottom: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.trip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  margin-bottom: 0.6rem;
+}
+
+.trip-row select,
+.trip-row input[type="number"] {
+  flex: 1 1 12rem;
+  min-width: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--background);
+  font: inherit;
+}
+
+.trip-add,
+.trip-remove {
+  padding: 0.3rem 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.trip-remove {
+  color: var(--foreground-muted);
+  font-weight: 400;
+}
+
+.trip-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.trip-check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.trip-check input {
+  margin-top: 0.3rem;
+  flex: none;
+}
+
+.trip-check input:checked + span {
+  color: var(--foreground-muted);
+}
+
+.trip-items .trip-check input:checked + span {
+  text-decoration: line-through;
+}
+
+.trip-muted {
+  color: var(--foreground-secondary);
+  font-size: 0.9rem;
+}
+
+.trip-result {
+  margin-top: 2.5rem;
+  /* Clears the sticky header when the plan is scrolled into view. */
+  scroll-margin-top: 6rem;
+}
+
+.trip-result-head {
+  margin-bottom: 1.5rem;
+}
+
+.trip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.trip-section {
+  margin-bottom: 2.25rem;
+}
+
+.trip-section-title {
+  margin-bottom: 0.9rem;
+  font-size: 1.35rem;
+}
+
+.trip-grid,
+.trip-checklist,
+.trip-offers {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 720px) {
+  .trip-checklist,
+  .trip-offers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.trip-card {
+  padding: 1.25rem;
+  /* Built after the page loads and printed as a list: the scroll reveal would
+     leave cards invisible on paper and in a restored tab. */
+  animation: none !important;
+}
+
+.trip-card > * + * {
+  margin-top: 0.6rem;
+}
+
+.trip-card-title {
+  font-size: 1.1rem;
+}
+
+.trip-card-kind {
+  font-weight: 700;
+}
+
+.trip-status {
+  padding-left: 0.8rem;
+  border-left: 4px solid var(--border);
+  font-weight: 600;
+}
+
+.trip-status-ok {
+  border-left-color: #2e9e5b;
+}
+
+.trip-status-todo {
+  border-left-color: var(--primary);
+}
+
+.trip-status-warn {
+  border-left-color: #d98a00;
+}
+
+.trip-status-stop {
+  border-left-color: #c93a3a;
+}
+
+.trip-ministry {
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+
+.trip-ministry > * + * {
+  margin-top: 0.6rem;
+}
+
+.trip-quote {
+  margin: 0.6rem 0 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius);
+  background: var(--background-secondary);
+  font-size: 0.9rem;
+}
+
+.trip-quote-label {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--foreground-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.trip-source-link {
+  display: inline-block;
+  color: var(--primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.trip-temp {
+  font-weight: 700;
+}
+
+.trip-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trip-items li + li {
+  margin-top: 0.45rem;
+}
+
+.trip-sources {
+  padding-left: 1.1rem;
+  color: var(--foreground-secondary);
+  font-size: 0.9rem;
+}
+
+.trip-disclaimer {
+  margin-top: 0.8rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+@media print {
+  header,
+  footer,
+  nav,
+  .trip-form,
+  .trip-actions,
+  .trip-offers,
+  .trip-offers + .trip-muted {
+    display: none !important;
+  }
+
+  .trip-card {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+}

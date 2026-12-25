@@ -41,6 +41,7 @@ export const GET: APIRoute = async () => {
     ...(products.length > 0
       ? [urlEntry(`${siteUrl}/obchod`, undefined, '0.8', 'weekly')]
       : []),
+    urlEntry(`${siteUrl}/priprava-na-cestu`, undefined, '0.8', 'monthly'),
     urlEntry(`${siteUrl}/about`, undefined, '0.5', 'monthly'),
     ...['privacy', 'terms', 'reklamace', 'dodaci-podminky'].map((slug) =>
       urlEntry(`${siteUrl}/${slug}`, undefined, '0.2', 'yearly'),
