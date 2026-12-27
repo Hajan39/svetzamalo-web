@@ -62,6 +62,7 @@ if (root) {
 			passports: visa.default.passports as unknown as TripData["passports"],
 			ministry: countries.default.ministry as TripData["ministry"],
 			climate: countries.default.climate as TripData["climate"],
+			basics: countries.default.basics as TripData["basics"],
 		};
 		return data;
 	}
@@ -311,10 +312,109 @@ if (root) {
 			box.append(el("p", "trip-muted", text.result.ministryMissing));
 			return box;
 		}
-		const quotes = [...new Set(fields.map((field) => ministry[field]).filter(Boolean))] as string[];
-		for (const body of quotes) box.append(quote(text.result.ministryLabel, body));
-		box.append(link(ministry.url, text.result.ministryLink, "trip-source-link"));
+		const labels: Partial<Record<keyof MinistryEntry, string>> = {
+			form: text.result.formLabel,
+			customs: text.result.customsLabel,
+		};
+		const seen = new Set<string>();
+		for (const field of fields) {
+			const body = ministry[field];
+			if (typeof body !== "string" || seen.has(body)) continue;
+			seen.add(body);
+			box.append(quote(labels[field] ?? text.result.ministryLabel, body));
+		}
+		// Straight to the page that holds the full wording.
+		const base = ministry.url.replace(/index\.html$/, "");
+		const pages = (ministry.pages ?? []).filter((page) => page in text.result.ministryPages);
+		if (pages.length > 0) {
+			const list = el("p", "trip-pages");
+			list.append(el("span", "trip-quote-label", text.result.ministryPagesLabel));
+			for (const page of pages) {
+				list.append(
+					link(
+						`${base}${page}.html`,
+						text.result.ministryPages[page as keyof TripText["result"]["ministryPages"]],
+						"trip-source-link",
+					),
+				);
+			}
+			box.append(list);
+		} else {
+			box.append(link(ministry.url, text.result.ministryLink, "trip-source-link"));
+		}
 		return box;
+	}
+
+	const displayCurrency = new Intl.DisplayNames(locale, { type: "currency" });
+	const displayLanguage = new Intl.DisplayNames(locale, { type: "language" });
+	const listFormat = new Intl.ListFormat(locale, { style: "long", type: "conjunction" });
+
+	/** Hours a zone is ahead of Prague on the given day; null when unknown. */
+	function hoursAhead(zone: string, day: string): number | null {
+		try {
+			const at = new Date(`${day}T12:00:00Z`);
+			const wall = (timeZone: string) =>
+				new Date(at.toLocaleString("en-US", { timeZone })).getTime();
+			const hours = (wall(zone) - wall("Europe/Prague")) / 3_600_000;
+			return Number.isFinite(hours) ? hours : null;
+		} catch {
+			return null;
+		}
+	}
+
+	function signed(hours: number): string {
+		const size = Math.abs(hours);
+		const value = Number.isInteger(size)
+			? String(size)
+			: size.toFixed(2).replace(/0$/, "").replace(".", locale === "cs" ? "," : ".");
+		return `${hours > 0 ? "+" : "-"}${value}`;
+	}
+
+	function displayName(names: Intl.DisplayNames, code: string): string {
+		try {
+			return names.of(code) ?? code;
+		} catch {
+			return code;
+		}
+	}
+
+	function basicsList(country: CountryPlan, input: TripInput) {
+		const basics = country.basics;
+		if (!basics) return null;
+		const rows: [string, string][] = [];
+		if (basics.cur?.length) {
+			rows.push([
+				text.result.basics.currency,
+				basics.cur.map((code) => `${displayName(displayCurrency, code)} (${code})`).join(", "),
+			]);
+		}
+		if (basics.lang?.length) {
+			rows.push([
+				text.result.basics.language,
+				basics.lang.map((code) => displayName(displayLanguage, code)).join(", "),
+			]);
+		}
+		const offsets = [
+			...new Set(
+				(basics.tz ?? [])
+					.map((zone) => hoursAhead(zone, input.start))
+					.filter((value): value is number => value !== null),
+			),
+		].sort((a, b) => a - b);
+		if (offsets.length > 0) {
+			const first = offsets[0];
+			const last = offsets.at(-1)!;
+			const one = (value: number) =>
+				value === 0 ? text.result.basics.sameTime : text.result.basics.hours(signed(value));
+			rows.push([
+				text.result.basics.time,
+				first === last ? one(first) : `${one(first)} ${locale === "cs" ? "až" : "to"} ${one(last)}`,
+			]);
+		}
+		if (rows.length === 0) return null;
+		const list = el("dl", "trip-basics");
+		for (const [term, value] of rows) list.append(el("dt", undefined, term), el("dd", undefined, value));
+		return list;
 	}
 
 	function status(kind: "ok" | "warn" | "todo" | "stop", label: string) {
@@ -335,13 +435,25 @@ if (root) {
 			status(country.document === "passport" ? "todo" : "ok", text.document[country.document]),
 		);
 		if (country.document === "home") return card;
+		if (country.idCardMentioned) card.append(el("p", undefined, text.document.idCardMentioned));
 
 		if (country.document === "passport" && country.passportMonths) {
-			card.append(el("p", undefined, text.validity.months(country.passportMonths)));
+			card.append(
+				el(
+					"p",
+					undefined,
+					country.passportAdvice
+						? text.validity.advice(country.passportMonths)
+						: text.validity.months(country.passportMonths),
+				),
+			);
 		}
 		if (country.validity !== "unknown") {
 			card.append(
-				status(country.validity === "ok" ? "ok" : "stop", text.validity[country.validity]),
+				status(
+					country.validity === "ok" ? "ok" : country.validity === "below-advice" ? "warn" : "stop",
+					text.validity[country.validity],
+				),
 			);
 		}
 
@@ -350,7 +462,17 @@ if (root) {
 			card.append(status("stop", text.visa.overstay(plan.nights, country.visa[1])));
 		}
 
-		card.append(ministryBlock(country.ministry, input.passport, ["passport", "visa", "vaccination"]));
+		const basics = basicsList(country, input);
+		if (basics) card.append(basics);
+		card.append(
+			ministryBlock(
+				country.ministry,
+				input.passport,
+				country.idCardMentioned
+					? ["idCard", "passport", "visa", "form", "vaccination", "customs"]
+					: ["passport", "visa", "form", "vaccination", "customs"],
+			),
+		);
 		return card;
 	}
 
@@ -398,6 +520,12 @@ if (root) {
 				? text.weather.snow
 				: text.weather.rain[weather.rain];
 		card.append(el("p", undefined, `${text.weather.warmth[weather.warmth]} ${wet}`));
+		if (weather.driest.length > 0 && weather.rain !== "dry") {
+			const names = weather.driest.map((month) =>
+				monthName.format(new Date(Date.UTC(2024, month - 1, 1))),
+			);
+			card.append(el("p", "trip-muted", text.weather.driest(listFormat.format(names))));
+		}
 		return card;
 	}
 
@@ -500,6 +628,8 @@ if (root) {
 			el("li", undefined, text.sources.visa(meta.updated)),
 			el("li", undefined, text.sources.ministry(meta.fetched)),
 			el("li", undefined, text.sources.climate),
+			el("li", undefined, text.sources.basics),
+			el("li", undefined, text.result.precedence),
 		);
 
 		output.replaceChildren(

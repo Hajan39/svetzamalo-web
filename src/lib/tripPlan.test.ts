@@ -77,7 +77,29 @@ describe("dates", () => {
 describe("weather", () => {
 	it("grades warmth and rain", () => {
 		expect([-5, 5, 15, 22, 30].map(warmthFor)).toEqual(["freezing", "cold", "mild", "warm", "hot"]);
-		expect([10, 80, 200].map(rainFor)).toEqual(["dry", "showers", "wet"]);
+		expect([10, 80, 200].map((mm) => rainFor(mm))).toEqual(["dry", "showers", "wet"]);
+	});
+
+	it("judges rain against the country's own year", () => {
+		// The Maldives: January is the dry season although 154 mm still falls.
+		const maldives = [154, 98, 105, 150, 223, 178, 187, 192, 212, 261, 209, 217];
+		expect(rainFor(maldives[0], maldives)).toBe("drier");
+		expect(rainFor(maldives[1], maldives)).toBe("drier");
+		expect(rainFor(maldives[9], maldives)).toBe("wet");
+		// An evenly damp country has no dry season to speak of.
+		const norway = [107, 84, 80, 60, 64, 81, 91, 106, 108, 121, 105, 116];
+		expect(rainFor(norway[0], norway)).toBe("showers");
+		// A dry month is dry whatever the rest of the year looks like.
+		expect(rainFor(22, [22, 17, 46, 90, 191, 211, 221, 272, 262, 158, 73, 38])).toBe("dry");
+	});
+
+	it("names the driest months of the year", () => {
+		const weather = weatherFor(
+			{ t: flat(28), p: [154, 98, 105, 150, 223, 178, 187, 192, 212, 261, 209, 217] },
+			[1],
+		);
+		expect(weather?.driest).toEqual([2, 3, 4]);
+		expect(weather?.rain).toBe("drier");
 	});
 
 	it("dresses for the coldest and the wettest month of the stay", () => {
@@ -270,11 +292,93 @@ describe("generated data", () => {
 	it("links every ministry entry to the ministry and keeps quotes short", () => {
 		for (const [code, entry] of Object.entries(countries.ministry)) {
 			expect(entry.url, code).toMatch(/^https:\/\/mzv\.gov\.cz\//);
-			for (const field of ["passport", "idCard", "visa", "vaccination", "transit"] as const) {
+			for (const field of ["passport", "idCard", "visa", "form", "customs", "vaccination", "transit"] as const) {
 				const quote = (entry as Record<string, unknown>)[field];
 				if (typeof quote === "string") expect(quote.length, `${code}.${field}`).toBeLessThanOrEqual(430);
 			}
 		}
+	});
+
+	const real = { passports: visa.passports, ...countries } as unknown as TripData;
+	const rainIn = (country: string, month: number) =>
+		weatherFor(real.climate[country], [month])?.rain;
+
+	it("does not call a well known dry season rainy", () => {
+		const drySeason: [string, number[]][] = [
+			["MV", [1, 2, 3]],
+			["TH", [12, 1, 2]],
+			["ID", [7, 8]],
+			["PH", [2, 3]],
+			["LK", [2]],
+			["VN", [1, 2]],
+			["KE", [1, 7]],
+			["TZ", [7, 8]],
+			["CU", [1, 2]],
+			["DO", [2, 3]],
+			["CR", [2, 3]],
+			["MX", [2]],
+			["SC", [7]],
+			["IN", [1, 2]],
+		];
+		for (const [country, months] of drySeason) {
+			for (const month of months) expect(rainIn(country, month), `${country} ${month}`).not.toBe("wet");
+		}
+	});
+
+	it("still warns in a well known rainy season", () => {
+		const rainy: [string, number][] = [
+			["MV", 10],
+			["TH", 9],
+			["IN", 7],
+			["VN", 8],
+			["PH", 8],
+			["MU", 2],
+			["SC", 1],
+			["CR", 10],
+		];
+		for (const [country, month] of rainy) expect(rainIn(country, month), `${country} ${month}`).toBe("wet");
+	});
+
+	it("carries the basics for common destinations", () => {
+		expect(real.basics?.MV).toMatchObject({ cur: ["MVR"], tz: ["Indian/Maldives"] });
+		expect(real.basics?.TH?.cur).toEqual(["THB"]);
+		expect(real.basics?.US?.tz?.length).toBeGreaterThan(3);
+	});
+
+	it("plans the Maldives in January the way the sources say", () => {
+		const plan = planTrip(
+			trip({ destinations: ["MV"], start: "2027-01-10", end: "2027-01-20", transits: [] }),
+			real,
+		);
+		const maldives = plan.countries[0];
+		expect(maldives.document).toBe("passport");
+		expect(maldives.visa).toEqual(["visa on arrival", 30]);
+		expect(maldives.passportMonths).toBe(1);
+		expect(maldives.weather?.rain).toBe("drier");
+		expect(maldives.ministry?.form).toContain("IMUGA");
+		expect(maldives.ministry?.customs).toContain("alkohol");
+		expect(plan.checklist.find((group) => group.id === "documents")?.items).toContain("doc-form:MV");
+	});
+
+	it("mentions the ID card where the ministry names it outside the EU", () => {
+		const plan = planTrip(trip({ destinations: ["AL", "GB", "TR"], transits: [] }), real);
+		expect(plan.countries.map((country) => country.idCardMentioned)).toEqual([true, false, false]);
+		expect(plan.needsPassport).toBe(true);
+	});
+
+	it("treats a recommended validity as advice", () => {
+		const plan = planTrip(
+			trip({
+				destinations: ["JP"],
+				start: "2027-03-01",
+				end: "2027-03-15",
+				passportExpiry: "2027-04-01",
+				transits: [],
+			}),
+			real,
+		);
+		expect(plan.countries[0].passportAdvice).toBe(true);
+		expect(plan.countries[0].validity).toBe("below-advice");
 	});
 
 	it("works end to end on the real data", () => {
