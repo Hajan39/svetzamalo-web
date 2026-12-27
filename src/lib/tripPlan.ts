@@ -22,10 +22,29 @@ export interface MinistryEntry {
 	url: string;
 	passport?: string;
 	passportMonths?: number;
+	/** The months are the ministry's advice, not an entry condition. */
+	passportAdvice?: boolean;
 	idCard?: string;
+	/** The ID card sentence names the card as a way into the country. */
+	idCardOk?: boolean;
 	visa?: string;
+	/** A form or registration to file before arrival. */
+	form?: string;
+	/** What must not be brought in or taken out. */
+	customs?: string;
 	vaccination?: string;
 	transit?: string;
+	/** Ministry sub-pages that exist for the country. */
+	pages?: string[];
+}
+
+export interface Basics {
+	/** ISO 4217 codes of the currencies in use. */
+	cur?: string[];
+	/** Official languages, as language codes. */
+	lang?: string[];
+	/** IANA time zones of the country. */
+	tz?: string[];
 }
 
 export interface Climate {
@@ -39,6 +58,7 @@ export interface TripData {
 	passports: Record<string, Record<string, VisaRule>>;
 	ministry: Record<string, MinistryEntry>;
 	climate: Record<string, Climate>;
+	basics?: Record<string, Basics>;
 }
 
 export interface TransitInput {
@@ -73,7 +93,11 @@ export const FREE_MOVEMENT = new Set([
 export const MINISTRY_PASSPORT = "CZ";
 
 export type Warmth = "freezing" | "cold" | "mild" | "warm" | "hot";
-export type Rain = "dry" | "showers" | "wet";
+/**
+ * "drier" is a month with real rain that is still below the country's own
+ * average: the dry season of a wet climate, such as January in the Maldives.
+ */
+export type Rain = "dry" | "drier" | "showers" | "wet";
 
 export interface WeatherPlan {
 	/** Months of the trip, 1 to 12. */
@@ -83,10 +107,12 @@ export interface WeatherPlan {
 	rainMm: number;
 	warmth: Warmth;
 	rain: Rain;
+	/** The three driest months of the year in this country, in calendar order. */
+	driest: number[];
 }
 
 export type DocumentNeed = "home" | "id-card" | "passport";
-export type ValidityCheck = "ok" | "too-short" | "expired" | "unknown";
+export type ValidityCheck = "ok" | "too-short" | "below-advice" | "expired" | "unknown";
 
 export interface CountryPlan {
 	country: string;
@@ -97,6 +123,11 @@ export interface CountryPlan {
 	ministry: MinistryEntry | null;
 	/** Months of validity the ministry mentions, when it mentions any. */
 	passportMonths: number | null;
+	/** The months come from a recommendation, not from a stated condition. */
+	passportAdvice: boolean;
+	/** A passport is the safe choice, but the ministry also names the ID card. */
+	idCardMentioned: boolean;
+	basics: Basics | null;
 	validity: ValidityCheck;
 	weather: WeatherPlan | null;
 }
@@ -165,10 +196,29 @@ export function warmthFor(temp: number): Warmth {
 	return "hot";
 }
 
-export function rainFor(mm: number): Rain {
-	if (mm >= 150) return "wet";
-	if (mm >= 60) return "showers";
-	return "dry";
+/**
+ * Rain is judged against the country's own year, not only in millimetres:
+ * 150 mm is the rainy season in Thailand and the dry one in the Maldives.
+ */
+export function rainFor(mm: number, year: number[] = []): Rain {
+	if (mm < 60) return "dry";
+	const known = year.filter(Number.isFinite);
+	if (known.length < 12) return mm >= 150 ? "wet" : "showers";
+	const mean = known.reduce((sum, value) => sum + value, 0) / known.length;
+	const aboveUsual = mm >= mean * 0.9;
+	if (mm >= 150 && aboveUsual) return "wet";
+	if (Math.max(...known) >= 150 && !aboveUsual) return "drier";
+	return "showers";
+}
+
+function driestMonths(year: number[]): number[] {
+	return year
+		.map((mm, index) => ({ mm, month: index + 1 }))
+		.filter(({ mm }) => Number.isFinite(mm))
+		.sort((a, b) => a.mm - b.mm || a.month - b.month)
+		.slice(0, 3)
+		.map(({ month }) => month)
+		.sort((a, b) => a - b);
 }
 
 export function weatherFor(
@@ -189,7 +239,8 @@ export function weatherFor(
 		rainMm,
 		// Dress for the coldest month of the stay and the wettest one.
 		warmth: warmthFor(minTemp),
-		rain: rainFor(rainMm),
+		rain: rainFor(rainMm, climate.p),
+		driest: driestMonths(climate.p),
 	};
 }
 
@@ -227,7 +278,7 @@ function checkValidity(
 }
 
 const WARMTH_ORDER: Warmth[] = ["freezing", "cold", "mild", "warm", "hot"];
-const RAIN_ORDER: Rain[] = ["dry", "showers", "wet"];
+const RAIN_ORDER: Rain[] = ["dry", "drier", "showers", "wet"];
 
 function combineWeather(plans: (WeatherPlan | null)[]): WeatherPlan | null {
 	const known = plans.filter((plan): plan is WeatherPlan => plan !== null);
@@ -239,6 +290,7 @@ function combineWeather(plans: (WeatherPlan | null)[]): WeatherPlan | null {
 		rainMm: Math.max(...known.map((plan) => plan.rainMm)),
 		warmth: WARMTH_ORDER[Math.min(...known.map((plan) => WARMTH_ORDER.indexOf(plan.warmth)))],
 		rain: RAIN_ORDER[Math.max(...known.map((plan) => RAIN_ORDER.indexOf(plan.rain)))],
+		driest: known.length === 1 ? known[0].driest : [],
 	};
 }
 
@@ -270,7 +322,7 @@ function clothingItems(weather: WeatherPlan | null): string[] {
 	}
 
 	if (weather.rain === "wet") items.push("clothes-rain-jacket", "clothes-pack-cover", "clothes-quick-dry");
-	else if (weather.rain === "showers") items.push("clothes-rain-jacket");
+	else if (weather.rain === "showers" || weather.rain === "drier") items.push("clothes-rain-jacket");
 
 	if (weather.maxTemp >= 19) items.push("clothes-sunscreen", "clothes-sunglasses");
 	return unique(items);
@@ -288,7 +340,9 @@ export function planTrip(input: TripInput, data: TripData): TripPlan {
 		const visa = document === "home" ? null : (rules[country] ?? null);
 		const ministry = quoted && document !== "home" ? (data.ministry[country] ?? null) : null;
 		const passportMonths = ministry?.passportMonths ?? null;
+		const passportAdvice = Boolean(ministry?.passportAdvice);
 		const allowed = visa?.[1];
+		const validity = checkValidity(input.passportExpiry, input.end, passportMonths, document);
 
 		return {
 			country,
@@ -297,7 +351,10 @@ export function planTrip(input: TripInput, data: TripData): TripPlan {
 			overstay: typeof allowed === "number" && nights > allowed,
 			ministry,
 			passportMonths,
-			validity: checkValidity(input.passportExpiry, input.end, passportMonths, document),
+			passportAdvice,
+			idCardMentioned: document === "passport" && Boolean(ministry?.idCardOk),
+			basics: data.basics?.[country] ?? null,
+			validity: validity === "too-short" && passportAdvice ? "below-advice" : validity,
 			weather: weatherFor(data.climate[country], months),
 		};
 	});
@@ -340,6 +397,7 @@ export function planTrip(input: TripInput, data: TripData): TripPlan {
 		if (status === "e-visa") documents.push(`doc-evisa:${stop.country}`);
 		if (status === "visa required") documents.push(`doc-visa:${stop.country}`);
 		if (status === "visa on arrival") documents.push(`doc-voa:${stop.country}`);
+		if (stop.ministry?.form) documents.push(`doc-form:${stop.country}`);
 	}
 	if (input.kids) documents.push("doc-kids-passport", "doc-kids-consent");
 

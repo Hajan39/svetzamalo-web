@@ -52,6 +52,25 @@ const cs = {
 		sourcesHeading: "Odkud údaje bereme",
 		ministryLabel: "Ministerstvo zahraničních věcí ČR uvádí:",
 		ministryLink: "Podmínky vstupu na webu ministerstva",
+		ministryPages: {
+			documents: "Doklady",
+			visa: "Víza",
+			health_care: "Zdraví a očkování",
+			duty: "Cla a dovoz",
+			other: "Bezpečnost, zvyky a kontakt na ambasádu",
+		},
+		ministryPagesLabel: "Celé znění na webu ministerstva:",
+		formLabel: "Před příletem:",
+		customsLabel: "Co nevozit:",
+		precedence:
+			"Stav víza bereme z přehledu Passport Index. Když se liší od citace ministerstva, řiď se ministerstvem a ambasádou.",
+		basics: {
+			currency: "Měna",
+			language: "Úřední jazyk",
+			time: "Čas proti Česku",
+			sameTime: "stejný",
+			hours: (value: string) => `${value} h`,
+		},
 		ministryMissing:
 			"K této zemi nemáme citaci ministerstva. Podmínky si ověř na webu ministerstva nebo ambasády.",
 		ministryOtherPassport:
@@ -62,12 +81,18 @@ const cs = {
 		home: "Jsi doma, žádné doklady navíc neřešíš.",
 		"id-card": "Stačí občanský průkaz. Pas můžeš vzít taky.",
 		passport: "Potřebuješ cestovní pas.",
+		idCardMentioned:
+			"S pasem máš jistotu. Ministerstvo u téhle země zmiňuje i občanský průkaz, podmínky najdeš v citaci níže.",
 	},
 
 	validity: {
 		months: (months: number) =>
 			`Počítej s pasem platným ještě aspoň ${months} ${months === 1 ? "měsíc" : months <= 4 ? "měsíce" : "měsíců"}. Odkdy se doba počítá, najdeš v citaci níže.`,
+		advice: (months: number) =>
+			`Ministerstvo doporučuje pas platný ještě aspoň ${months} ${months === 1 ? "měsíc" : months <= 4 ? "měsíce" : "měsíců"}. Je to doporučení, ne podmínka vstupu.`,
 		ok: "Tvůj pas platí dost dlouho.",
+		"below-advice":
+			"Tvůj pas platí kratší dobu, než ministerstvo doporučuje. Vstup by to bránit nemělo, ale ověř si to u aerolinky.",
 		"too-short":
 			"Platnost tvého pasu nejspíš nestačí. Porovnej ji s citací níže a raději si vyřiď nový.",
 		expired: "Tvůj pas během cesty vyprší. Vyřiď si nový.",
@@ -78,8 +103,8 @@ const cs = {
 			days ? `Vízum nepotřebuješ, pobyt až ${days} dní.` : "Vízum nepotřebuješ.",
 		"visa on arrival": (days?: number) =>
 			days
-				? `Vízum dostaneš po příletu, obvykle na ${days} dní. Měj připravenou hotovost na poplatek.`
-				: "Vízum dostaneš po příletu. Měj připravenou hotovost na poplatek.",
+				? `Vízum dostaneš po příletu, obvykle na ${days} dní. Někde je zdarma, jinde se platí, podmínky najdeš v citaci níže.`
+				: "Vízum dostaneš po příletu. Někde je zdarma, jinde se platí, podmínky najdeš v citaci níže.",
 		eta: (days?: number) =>
 			days
 				? `Před cestou si vyřiď elektronickou registraci (pobyt až ${days} dní). Dělej to jen na oficiálním webu.`
@@ -112,8 +137,8 @@ const cs = {
 	weather: {
 		line: (min: number, max: number, rain: number) =>
 			min === max
-				? `Průměrně ${min} °C, srážky až ${rain} mm za měsíc.`
-				: `Průměrně ${min} až ${max} °C, srážky až ${rain} mm za měsíc.`,
+				? `Průměrně ${min} °C, srážek kolem ${rain} mm za měsíc.`
+				: `Průměrně ${min} až ${max} °C, srážek až kolem ${rain} mm za měsíc.`,
 		warmth: {
 			freezing: "Mrzne. Zimní výbava je nutná.",
 			cold: "Chladno. Vezmi teplou bundu a vrstvy.",
@@ -123,9 +148,11 @@ const cs = {
 		},
 		rain: {
 			dry: "Většinou sucho.",
+			drier: "Na místní poměry sušší část roku, přeháňky ale přijít můžou.",
 			showers: "Občas zaprší, pláštěnka se hodí.",
-			wet: "Období dešťů. Nepromokavé věci jsou nutnost.",
+			wet: "Patří k nejdeštivějším částem roku. Nepromokavé věci se vyplatí.",
 		},
+		driest: (months: string) => `Nejméně tu prší v měsících ${months}.`,
 		snow: "Počítej se sněhem.",
 		caveat:
 			"Jde o dlouhodobý průměr za celou zemi. Hory, pobřeží a vnitrozemí se mohou výrazně lišit, před odjezdem se podívej na předpověď pro konkrétní místo.",
@@ -151,7 +178,8 @@ const cs = {
 		"doc-eta": "Elektronická registrace",
 		"doc-evisa": "Elektronické vízum",
 		"doc-visa": "Vízum z ambasády",
-		"doc-voa": "Hotovost a fotka na vízum po příletu",
+		"doc-voa": "Vízum po příletu: ověřit poplatek a podmínky",
+		"doc-form": "Formulář nebo registrace před příletem",
 		"doc-kids-passport": "Vlastní doklad pro každé dítě",
 		"doc-kids-consent": "Souhlas druhého rodiče, pokud cestuje jen jeden",
 		"clothes-layers": "Vrstvy, které jdou kombinovat",
@@ -215,6 +243,7 @@ const cs = {
 		ministry: (fetched: string) =>
 			`Citace a odkazy: Ministerstvo zahraničních věcí ČR, staženo ${fetched}. Platí pro občany ČR.`,
 		climate: "Počasí: Světová banka, Climate Change Knowledge Portal, průměr 1991 až 2020.",
+		basics: "Měna a jazyky: Unicode CLDR. Časová pásma: databáze IANA.",
 		disclaimer:
 			"Údaje jsou orientační a nenahrazují informace ambasády cílové země. O vstupu vždy rozhoduje pohraniční úředník. Před koupí letenek si podmínky ověř z oficiálního zdroje.",
 	},
@@ -270,6 +299,25 @@ const en: typeof cs = {
 		sourcesHeading: "Where the data comes from",
 		ministryLabel: "The Czech Ministry of Foreign Affairs says (in Czech):",
 		ministryLink: "Entry conditions on the ministry's website",
+		ministryPages: {
+			documents: "Documents",
+			visa: "Visas",
+			health_care: "Health and vaccination",
+			duty: "Customs",
+			other: "Safety, local customs and embassy contact",
+		},
+		ministryPagesLabel: "Full text on the ministry's website (in Czech):",
+		formLabel: "Before arrival:",
+		customsLabel: "What not to bring:",
+		precedence:
+			"The visa status comes from Passport Index. Where it differs from the ministry quote, follow the ministry and the embassy.",
+		basics: {
+			currency: "Currency",
+			language: "Official language",
+			time: "Time against Czechia",
+			sameTime: "the same",
+			hours: (value: string) => `${value} h`,
+		},
 		ministryMissing:
 			"We have no ministry quote for this country. Check the conditions with the ministry or the embassy.",
 		ministryOtherPassport:
@@ -280,12 +328,18 @@ const en: typeof cs = {
 		home: "You are at home, no extra documents needed.",
 		"id-card": "A national ID card is enough. You can take your passport as well.",
 		passport: "You need a passport.",
+		idCardMentioned:
+			"A passport is the safe choice. The ministry also names the ID card for this country; the quote below has the conditions.",
 	},
 
 	validity: {
 		months: (months: number) =>
 			`Count on a passport valid for at least ${months} more ${months === 1 ? "month" : "months"}. The quote below says from when it is counted.`,
+		advice: (months: number) =>
+			`The ministry recommends a passport valid for at least ${months} more ${months === 1 ? "month" : "months"}. It is advice, not an entry condition.`,
 		ok: "Your passport is valid long enough.",
+		"below-advice":
+			"Your passport is valid for less than the ministry recommends. It should not stop you entering, but check with your airline.",
 		"too-short":
 			"Your passport is probably not valid long enough. Compare it with the quote below and renew it to be safe.",
 		expired: "Your passport expires during the trip. Renew it.",
@@ -296,8 +350,8 @@ const en: typeof cs = {
 			days ? `No visa needed, stay up to ${days} days.` : "No visa needed.",
 		"visa on arrival": (days?: number) =>
 			days
-				? `You get a visa on arrival, usually for ${days} days. Have cash ready for the fee.`
-				: "You get a visa on arrival. Have cash ready for the fee.",
+				? `You get a visa on arrival, usually for ${days} days. It is free in some countries and paid in others; see the quote below.`
+				: "You get a visa on arrival. It is free in some countries and paid in others; see the quote below.",
 		eta: (days?: number) =>
 			days
 				? `Get an electronic travel authorisation before you go (stay up to ${days} days). Use the official website only.`
@@ -328,8 +382,8 @@ const en: typeof cs = {
 	weather: {
 		line: (min: number, max: number, rain: number) =>
 			min === max
-				? `${min} °C on average, up to ${rain} mm of rain a month.`
-				: `${min} to ${max} °C on average, up to ${rain} mm of rain a month.`,
+				? `${min} °C on average, about ${rain} mm of rain a month.`
+				: `${min} to ${max} °C on average, up to about ${rain} mm of rain a month.`,
 		warmth: {
 			freezing: "Freezing. Winter gear is a must.",
 			cold: "Cold. Bring a warm jacket and layers.",
@@ -339,9 +393,11 @@ const en: typeof cs = {
 		},
 		rain: {
 			dry: "Mostly dry.",
+			drier: "One of the drier parts of the year here, though showers can still come.",
 			showers: "Some rain, a rain jacket is useful.",
-			wet: "Rainy season. Waterproofs are a must.",
+			wet: "One of the wettest parts of the year. Waterproofs are worth it.",
 		},
+		driest: (months: string) => `The driest months here are ${months}.`,
 		snow: "Expect snow.",
 		caveat:
 			"This is a long-term average for the whole country. Mountains, coast and inland can differ a lot, so check the forecast for the actual place before you leave.",
@@ -367,7 +423,8 @@ const en: typeof cs = {
 		"doc-eta": "Electronic travel authorisation",
 		"doc-evisa": "Electronic visa",
 		"doc-visa": "Visa from the embassy",
-		"doc-voa": "Cash and a photo for the visa on arrival",
+		"doc-voa": "Visa on arrival: check the fee and conditions",
+		"doc-form": "Form or registration before arrival",
 		"doc-kids-passport": "A document for each child",
 		"doc-kids-consent": "Consent of the other parent if only one travels",
 		"clothes-layers": "Layers that combine",
@@ -431,6 +488,7 @@ const en: typeof cs = {
 		ministry: (fetched: string) =>
 			`Quotes and links: Czech Ministry of Foreign Affairs, fetched ${fetched}. They apply to Czech citizens.`,
 		climate: "Weather: World Bank, Climate Change Knowledge Portal, 1991 to 2020 average.",
+		basics: "Currency and languages: Unicode CLDR. Time zones: the IANA database.",
 		disclaimer:
 			"The information is indicative and does not replace the destination's embassy. The border officer always decides on entry. Check the conditions with an official source before you buy tickets.",
 	},

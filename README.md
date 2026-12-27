@@ -81,6 +81,7 @@ Vercel. That skips the tests, so it is for emergencies.
 
 - `visa.json`: visa requirement per passport and destination, from [Passport Index Data](https://github.com/imorte/passport-index-data) (MIT).
 - `countries.json`: short verbatim quotes and links from the Czech Ministry of Foreign Affairs country pages, and monthly climate averages from the World Bank Climate Change Knowledge Portal (CC BY 4.0).
+  It also carries the currency and official languages of each country (Unicode CLDR) and its time zones (IANA time zone database).
 
 Refresh them every few months, and whenever entry rules change:
 
@@ -88,5 +89,7 @@ Refresh them every few months, and whenever entry rules change:
 NODE_USE_ENV_PROXY=1 node scripts/trip-data.mjs
 npm test
 ```
+
+Rain is graded against each country's own year, so the dry season of a wet climate is not reported as rainy. `tripPlan.test.ts` holds a table of well known dry and rainy seasons checked against the generated data; extend it when a visitor reports a wrong season.
 
 The script prints how many countries it matched. The page shows the date of each source, so stale data is visible to the visitor. The quotes are picked by keyword, not interpreted; when a pick looks off, adjust the selection rules in the script rather than editing the JSON by hand.

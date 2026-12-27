@@ -2703,6 +2703,34 @@ header.sticky {
   margin-top: 0.6rem;
 }
 
+.trip-basics {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0.9rem 0 0;
+  font-size: 0.95rem;
+}
+
+.trip-basics dt {
+  color: var(--foreground-secondary);
+}
+
+.trip-basics dd {
+  margin: 0;
+}
+
+.trip-pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0.8rem 0 0;
+  align-items: baseline;
+}
+
+.trip-pages .trip-quote-label {
+  flex-basis: 100%;
+}
+
 .trip-quote {
   margin: 0.6rem 0 0;
   padding: 0.6rem 0.8rem;
