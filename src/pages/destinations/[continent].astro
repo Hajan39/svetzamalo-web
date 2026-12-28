@@ -14,6 +14,10 @@ let destinations = await fetchDestinationsByContinent(continent, locale, sanityO
 if (locale === 'en' && destinations.length === 0) {
   destinations = await fetchDestinationsByContinent(continent, 'cs', sanityOptions);
 }
+// An address that is neither a continent we know nor one with any guide is a
+// mistyped or outdated link, not an empty continent.
+const knownContinent = continent in translations[locale].shared.continents;
+if (!knownContinent && destinations.length === 0) return Astro.rewrite('/404');
 const continentTitle = getContinentLabel(continent, locale);
 const text = translations[locale].pages.destinationContinent;
 ---
