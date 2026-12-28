@@ -2,6 +2,7 @@ import { tripText, type TripText } from "@/i18n/trip";
 import {
 	MINISTRY_PASSPORT,
 	planTrip,
+	splitLinks,
 	type CountryPlan,
 	type MinistryEntry,
 	type TransitPlan,
@@ -294,7 +295,12 @@ if (root) {
 
 	function quote(label: string, body: string) {
 		const block = el("blockquote", "trip-quote");
-		block.append(el("span", "trip-quote-label", label), el("span", undefined, body));
+		const content = el("span");
+		// Addresses the ministry writes out become links; everything stays text.
+		for (const part of splitLinks(body)) {
+			content.append(part.href ? link(part.href, part.text, "trip-source-link") : part.text);
+		}
+		block.append(el("span", "trip-quote-label", label), content);
 		return block;
 	}
 

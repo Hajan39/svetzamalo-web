@@ -4,6 +4,7 @@ import visa from "@/data/trip/visa.json";
 import {
 	planTrip,
 	rainFor,
+	splitLinks,
 	tripMonths,
 	tripNights,
 	warmthFor,
@@ -389,5 +390,22 @@ describe("generated data", () => {
 		expect(plan.countries[0].visa?.[0]).toBeTruthy();
 		expect(plan.countries[0].ministry?.url).toContain("peru");
 		expect(plan.countries[0].weather).not.toBeNull();
+	});
+});
+
+describe("links in quotes", () => {
+	it("turns written out addresses into links and keeps the rest as text", () => {
+		expect(splitLinks("Vyplň formulář, viz: https://imuga.immigration.gov.mv/ nebo www.eta.gov.lk.")).toEqual([
+			{ text: "Vyplň formulář, viz: " },
+			{ text: "https://imuga.immigration.gov.mv/", href: "https://imuga.immigration.gov.mv/" },
+			{ text: " nebo " },
+			{ text: "www.eta.gov.lk", href: "https://www.eta.gov.lk" },
+			{ text: "." },
+		]);
+	});
+
+	it("leaves text without an address alone and never links another scheme", () => {
+		expect(splitLinks("Pas platný 6 měsíců.")).toEqual([{ text: "Pas platný 6 měsíců." }]);
+		expect(splitLinks("javascript:alert(1) a mailto:a@b.cz").every((part) => !part.href)).toBe(true);
 	});
 });
