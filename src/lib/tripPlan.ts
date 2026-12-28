@@ -432,3 +432,30 @@ export function planTrip(input: TripInput, data: TripData): TripPlan {
 		],
 	};
 }
+
+export interface TextPart {
+	text: string;
+	/** Set when the part is a web address that can be opened. */
+	href?: string;
+}
+
+/**
+ * Splits a quote into plain text and the web addresses in it, so the page can
+ * show them as links. Only http(s) and www addresses count; the trailing full
+ * stop or bracket of the sentence stays outside the link.
+ */
+export function splitLinks(text: string): TextPart[] {
+	const parts: TextPart[] = [];
+	const pattern = /(?:https?:\/\/|www\.)[^\s<>"]+/gi;
+	let last = 0;
+	for (const match of text.matchAll(pattern)) {
+		const address = match[0].replace(/[.,;:!?)\]]+$/, "");
+		const start = match.index ?? 0;
+		if (!/\.[a-z]{2,}/i.test(address)) continue;
+		if (start > last) parts.push({ text: text.slice(last, start) });
+		parts.push({ text: address, href: /^https?:/i.test(address) ? address : `https://${address}` });
+		last = start + address.length;
+	}
+	if (last < text.length) parts.push({ text: text.slice(last) });
+	return parts;
+}
